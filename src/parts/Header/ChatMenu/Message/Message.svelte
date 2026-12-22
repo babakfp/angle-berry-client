@@ -103,7 +103,7 @@
                     ]}
                 >
                     {#if message.expand?.repliedTo}
-                        {@const msg = message.expand?.repliedTo}
+                        {const msg = $derived(message.expand?.repliedTo)}
                         <MessageReplyPreview
                             id={msg.id}
                             username={msg.expand.user.username}

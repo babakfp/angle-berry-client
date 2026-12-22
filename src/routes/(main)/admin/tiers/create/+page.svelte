@@ -80,9 +80,9 @@
         />
         <ul class="grid gap-4 rounded bg-gray-700 p-2">
             {#each $formData.videos as id (id)}
-                {@const video = data.videos.filter(
+                {const video = $derived(data.videos.filter(
                     (video) => video.id === id,
-                )[0]}
+                )[0])}
                 <li transition:fade>
                     <VideoGalleryItem
                         src="{PUBLIC_PB_URL}/api/files/{video.collectionName}/{video.id}/{video.file}"

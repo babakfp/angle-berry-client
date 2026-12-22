@@ -7,7 +7,7 @@
     import IconTrashSimpleRegular from "phosphor-icons-svelte/IconTrashSimpleRegular.svelte"
     import { copyText } from "svelte-copy"
     import { OutClick } from "svelte-outclick"
-    import { messages } from "#/stores/messages.svelte.ts"
+    import { messages } from "#/states/messages.svelte.ts"
     import type { UsersResponse } from "#/utilities/pb/index.ts"
     import {
         contextMenuTargetMessage,

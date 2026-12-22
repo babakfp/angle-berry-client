@@ -1,8 +1,8 @@
 <script lang="ts">
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
     import Modal from "#/components/Modal.svelte"
-    import { messages } from "#/stores/messages.svelte.ts"
-    import { pb } from "#/stores/pb.svelte.ts"
+    import { messages } from "#/states/messages.svelte.ts"
+    import { pb } from "#/states/pb.svelte.ts"
     import {
         contextMenuTargetMessage,
         isReplying,

@@ -2,9 +2,9 @@
     import { onDestroy, onMount, type Snippet } from "svelte"
     import AnimatePageNavigation from "#/components/AnimatePageNavigation.svelte"
     import Header from "#/parts/Header/Header.svelte"
-    import { events, unseenEventsLength } from "#/stores/events.svelte.ts"
-    import { messages, unreadMessagesLength } from "#/stores/messages.svelte.ts"
-    import { pb } from "#/stores/pb.svelte.ts"
+    import { events, unseenEventsLength } from "#/states/events.svelte.ts"
+    import { messages, unreadMessagesLength } from "#/states/messages.svelte.ts"
+    import { pb } from "#/states/pb.svelte.ts"
     import {
         ClientResponseError,
         pbHandleClientResponseError,

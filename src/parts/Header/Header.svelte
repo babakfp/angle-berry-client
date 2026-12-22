@@ -4,8 +4,8 @@
     import IconChatCenteredRegular from "phosphor-icons-svelte/IconChatCenteredRegular.svelte"
     import { page } from "$app/state"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
-    import { unseenEventsLength } from "#/stores/events.svelte.ts"
-    import { unreadMessagesLength } from "#/stores/messages.svelte.ts"
+    import { unseenEventsLength } from "#/states/events.svelte.ts"
+    import { unreadMessagesLength } from "#/states/messages.svelte.ts"
     import type {
         ListResult,
         RealtimeEventsResponse,

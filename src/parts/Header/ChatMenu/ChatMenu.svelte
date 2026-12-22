@@ -5,8 +5,8 @@
     import { untrack, type Snippet } from "svelte"
     import { enhance, type SubmitFunction } from "$app/forms"
     import SideDrawer from "#/components/SideDrawer.svelte"
-    import { messages, unreadMessagesLength } from "#/stores/messages.svelte.ts"
-    import { pb } from "#/stores/pb.svelte.ts"
+    import { messages, unreadMessagesLength } from "#/states/messages.svelte.ts"
+    import { pb } from "#/states/pb.svelte.ts"
     import type {
         ListResult,
         RealtimeMessagesResponse,

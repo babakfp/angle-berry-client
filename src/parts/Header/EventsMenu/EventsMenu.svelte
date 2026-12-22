@@ -3,7 +3,7 @@
     import { fly } from "svelte/transition"
     import Popover from "#/components/Popover.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
-    import { events, unseenEventsLength } from "#/stores/events.svelte.ts"
+    import { events, unseenEventsLength } from "#/states/events.svelte.ts"
     import type {
         ListResult,
         RealtimeEventsResponse,

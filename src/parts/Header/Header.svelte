@@ -1,11 +1,5 @@
 <script lang="ts">
-    import { Drawer } from "@ark-ui/svelte/drawer"
-    import IconBellSimpleRegular from "phosphor-icons-svelte/IconBellSimpleRegular.svelte"
-    import IconChatCenteredRegular from "phosphor-icons-svelte/IconChatCenteredRegular.svelte"
     import { page } from "$app/state"
-    import NotificationBlob from "#/components/NotificationBlob.svelte"
-    import { unseenEventsLength } from "#/states/events.svelte.ts"
-    import { unreadMessagesLength } from "#/states/messages.svelte.ts"
     import type {
         ListResult,
         RealtimeEventsResponse,
@@ -46,38 +40,8 @@
         </svelte:element>
 
         <div class="flex">
-            <EventsMenu {loggedInUser} {pbEvents}>
-                {#snippet Trigger()}
-                    <Drawer.Trigger
-                        class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
-                        title="Notifications"
-                    >
-                        <IconBellSimpleRegular />
-                        {#if unseenEventsLength._}
-                            <NotificationBlob>
-                                {unseenEventsLength._}
-                            </NotificationBlob>
-                        {/if}
-                    </Drawer.Trigger>
-                {/snippet}
-            </EventsMenu>
-
-            <ChatMenu {loggedInUser} {pbMessages}>
-                {#snippet Trigger()}
-                    <Drawer.Trigger
-                        class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
-                        title="Chat"
-                    >
-                        <IconChatCenteredRegular />
-                        {#if unreadMessagesLength._}
-                            <NotificationBlob>
-                                {unreadMessagesLength._}
-                            </NotificationBlob>
-                        {/if}
-                    </Drawer.Trigger>
-                {/snippet}
-            </ChatMenu>
-
+            <EventsMenu {loggedInUser} {pbEvents} />
+            <ChatMenu {loggedInUser} {pbMessages} />
             <UserMenu {loggedInUser} {tiers} />
         </div>
     </div>

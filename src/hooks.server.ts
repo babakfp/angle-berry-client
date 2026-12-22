@@ -1,4 +1,3 @@
-import { error } from "@sveltejs/kit"
 import PocketBase from "pocketbase"
 import { PUBLIC_PB_URL } from "$app/env/public"
 import {

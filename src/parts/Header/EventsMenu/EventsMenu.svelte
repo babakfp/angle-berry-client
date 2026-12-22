@@ -1,6 +1,8 @@
 <script lang="ts">
-    import type { Snippet } from "svelte"
+    import { Drawer } from "@ark-ui/svelte/drawer"
+    import IconBellSimpleRegular from "phosphor-icons-svelte/IconBellSimpleRegular.svelte"
     import { fly } from "svelte/transition"
+    import NotificationBlob from "#/components/NotificationBlob.svelte"
     import Popover from "#/components/Popover.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
     import { events, unseenEventsLength } from "#/states/events.svelte.ts"
@@ -14,11 +16,9 @@
     let {
         pbEvents,
         loggedInUser,
-        Trigger: MyTrigger,
     }: {
         pbEvents: ListResult<RealtimeEventsResponse>
         loggedInUser: UsersResponse
-        Trigger: Snippet
     } = $props()
 
     events._ = pbEvents
@@ -36,7 +36,17 @@
     }}
 >
     {#snippet Trigger()}
-        {@render MyTrigger()}
+        <Drawer.Trigger
+            class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
+            title="Notifications"
+        >
+            <IconBellSimpleRegular />
+            {#if unseenEventsLength._}
+                <NotificationBlob>
+                    {unseenEventsLength._}
+                </NotificationBlob>
+            {/if}
+        </Drawer.Trigger>
     {/snippet}
 
     <div bind:this={ref}>

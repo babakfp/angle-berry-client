@@ -1,9 +1,12 @@
 <script lang="ts">
+    import { Drawer } from "@ark-ui/svelte/drawer"
+    import IconChatCenteredRegular from "phosphor-icons-svelte/IconChatCenteredRegular.svelte"
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
-    import { untrack, type Snippet } from "svelte"
+    import { untrack } from "svelte"
     import { enhance, type SubmitFunction } from "$app/forms"
+    import NotificationBlob from "#/components/NotificationBlob.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
     import { messages, unreadMessagesLength } from "#/states/messages.svelte.ts"
     import { pb } from "#/states/pb.svelte.ts"
@@ -28,11 +31,9 @@
     let {
         loggedInUser,
         pbMessages,
-        Trigger: MyTrigger,
     }: {
         loggedInUser: UsersResponse
         pbMessages: ListResult<RealtimeMessagesResponse>
-        Trigger: Snippet
     } = $props()
 
     messages._ = pbMessages
@@ -149,7 +150,17 @@
     }}
 >
     {#snippet Trigger()}
-        {@render MyTrigger()}
+        <Drawer.Trigger
+            class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
+            title="Chat"
+        >
+            <IconChatCenteredRegular />
+            {#if unreadMessagesLength._}
+                <NotificationBlob>
+                    {unreadMessagesLength._}
+                </NotificationBlob>
+            {/if}
+        </Drawer.Trigger>
     {/snippet}
 
     {#if messages._ && messages._.items.length}

@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Menu } from "@ark-ui/svelte/menu"
+    import { Portal } from "@ark-ui/svelte/portal"
     import IconArrowUUpLeftRegular from "phosphor-icons-svelte/IconArrowUUpLeftRegular.svelte"
     import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte"
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
@@ -21,7 +22,6 @@
         selectedMessageIds,
     } from "./chatStates.svelte"
     import MessageContextMenuItem from "./MessageContextMenuItem.svelte"
-    import { Portal } from "@ark-ui/svelte/portal"
 
     let {
         loggedInUser,

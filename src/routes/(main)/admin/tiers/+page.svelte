@@ -60,9 +60,11 @@
     </Thead>
     <Tbody>
         {#each data.tiers as tier}
-            {const usersWithThisTier = $derived(data.users.filter((user) =>
-                user.retainedTiers.includes(tier.id),
-            ))}
+            {const usersWithThisTier = $derived(
+                data.users.filter((user) =>
+                    user.retainedTiers.includes(tier.id),
+                ),
+            )}
             <Tr class="not-last:border-b not-last:border-gray-50/5">
                 <TdCheckbox
                     checked={selectedTierIds.includes(tier.id)}

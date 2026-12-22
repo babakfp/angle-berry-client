@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Dialog } from "@ark-ui/svelte/dialog"
-    import type { Snippet } from "svelte"
     import { Portal } from "@ark-ui/svelte/portal"
+    import type { Snippet } from "svelte"
 
     let {
         title,

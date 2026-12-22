@@ -3,9 +3,9 @@
     import { fade } from "svelte/transition"
     import { superForm } from "sveltekit-superforms/client"
     import { PUBLIC_PB_URL } from "$app/env/public"
+    import Dialog from "#/components/Dialog.svelte"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
-    import Dialog from "#/components/Dialog.svelte"
     import Select from "#/components/Select.svelte"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
@@ -80,9 +80,9 @@
         />
         <ul class="grid gap-4 rounded bg-gray-700 p-2">
             {#each $formData.videos as id (id)}
-                {const video = $derived(data.videos.filter(
-                    (video) => video.id === id,
-                )[0])}
+                {const video = $derived(
+                    data.videos.filter((video) => video.id === id)[0],
+                )}
                 <li transition:fade>
                     <VideoGalleryItem
                         src="{PUBLIC_PB_URL}/api/files/{video.collectionName}/{video.id}/{video.file}"

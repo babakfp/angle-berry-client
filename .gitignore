@@ -2,8 +2,8 @@
 /node_modules/
 /.svelte-kit/
 /.vercel/
+/static/error.css
 /.env
 /.env.*
 /!.env.example
 /vite.config.*.timestamp-*
-/static/error.css

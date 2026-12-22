@@ -5,8 +5,8 @@
     import { PUBLIC_PB_URL } from "$app/env/public"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
-    import Select from "#/components/form/Select.svelte"
     import Modal from "#/components/Modal.svelte"
+    import Select from "#/components/Select.svelte"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
     import { schema } from "../schema"
@@ -34,13 +34,10 @@
         TIERS_RECORD_VISIBILITY_OPTIONS,
     ).map((value) => ({ value, label: capitalizeFirstLetter(value) }))
 
-    let selectedVisibility = $state({
-        value: data.tier.visibility,
-        label: capitalizeFirstLetter(data.tier.visibility),
-    })
+    let selectedVisibility = $state(TIERS_RECORD_VISIBILITY_OPTIONS.private)
 
     $effect(() => {
-        $updateFormData.visibility = selectedVisibility.value
+        $updateFormData.visibility = selectedVisibility
     })
 
     let isGalleryPopupOpen = $state(false)
@@ -95,9 +92,8 @@
         <Select
             label="Visibility"
             placeholder="Select visibility"
-            options={visibilityOptions}
-            bind:selectedOption={selectedVisibility}
-            isMultiple={false}
+            items={visibilityOptions}
+            bind:value={selectedVisibility}
             error={$updateFormErrors?.visibility?.[0]
                 ?? form?.pb?.visibility?.message}
             {...$updateFormConstraints.visibility}

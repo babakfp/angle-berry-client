@@ -4,7 +4,7 @@
     import Checkbox from "#/components/form/Checkbox.svelte"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
-    import Select from "#/components/form/Select.svelte"
+    import Select from "#/components/Select.svelte"
     import { isUserACreatedBeforeUserB } from "#/utilities/isUserACreatedBeforeUserB.ts"
     import { schema } from "./schema"
 
@@ -24,13 +24,11 @@
     let selectedRetainedTiers = $state(
         data.tiers
             .filter((tier) => $formData.retainedTiers.includes(tier.id))
-            .map((tier) => ({ value: tier.id, label: tier.name })),
+            .map((tier) => tier.id),
     )
 
     $effect(() => {
-        $formData.retainedTiers = selectedRetainedTiers.map(
-            (tier) => tier.value,
-        )
+        $formData.retainedTiers = selectedRetainedTiers
     })
 </script>
 
@@ -65,11 +63,12 @@
         <Select
             label="Tiers"
             placeholder="Select tiers"
-            options={data.tiers.map((tier) => ({
+            items={data.tiers.map((tier) => ({
                 value: tier.id,
                 label: tier.name,
             }))}
-            bind:selectedOptions={selectedRetainedTiers}
+            bind:values={selectedRetainedTiers}
+            multiple={true}
             error={$errors?.retainedTiers?.[0]
                 ?? form?.pb?.retainedTiers?.message}
             name="retainedTiers"

@@ -5,8 +5,8 @@
     import { PUBLIC_PB_URL } from "$app/env/public"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
-    import Select from "#/components/form/Select.svelte"
     import Modal from "#/components/Modal.svelte"
+    import Select from "#/components/Select.svelte"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
     import { schema } from "../schema"
@@ -22,6 +22,8 @@
     } = superForm(data.form, { validators: schema.create })
 
     let isGalleryPopupOpen = $state(false)
+
+    let formDataSelectedVisibility = $derived($formData.visibility)
 </script>
 
 <svelte:head>
@@ -65,14 +67,13 @@
         <Select
             label="Visibility"
             placeholder="Select visibility"
-            options={Object.values(TIERS_RECORD_VISIBILITY_OPTIONS).map(
+            items={Object.values(TIERS_RECORD_VISIBILITY_OPTIONS).map(
                 (value) => ({
                     value,
                     label: capitalizeFirstLetter(value),
                 }),
             )}
-            bind:selectedOptionValue={$formData.visibility}
-            isMultiple={false}
+            bind:value={formDataSelectedVisibility}
             error={$errors?.visibility?.[0] ?? form?.pb?.visibility?.message}
             {...$constraints.visibility}
             name="visibility"

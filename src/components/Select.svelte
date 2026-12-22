@@ -1,217 +1,205 @@
 <script lang="ts">
+    import { createListCollection, Select } from "@ark-ui/svelte/select"
     import IconCaretDownRegular from "phosphor-icons-svelte/IconCaretDownRegular.svelte"
-    import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte"
+    import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
     import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
     import IconSquareRegular from "phosphor-icons-svelte/IconSquareRegular.svelte"
+    import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte"
     import IconXSquareRegular from "phosphor-icons-svelte/IconXSquareRegular.svelte"
-    import { OutClick } from "svelte-outclick"
     import type { ClassValue } from "svelte/elements"
     import Description from "#/components/form/Description.svelte"
+    // import { Portal } from "@ark-ui/svelte/portal"
+    import Label from "#/components/form/Label.svelte"
 
-    type Option = { value: string; label: string }
+    type Item = { value: string; label: string }
 
     let {
         label,
-        options = [],
-        selectedOptionValue = $bindable(),
-        selectedOption = $bindable(),
-        selectedOptions = $bindable([]),
+        items = [],
+        value = $bindable(),
+        values = $bindable([]),
+        multiple,
         error,
-        isMultiple = true,
         readonly,
         class: class_,
+        name,
+        required,
+        placeholder,
     }: {
         label: string
-        options?: Option[]
-        selectedOptionValue?: Option["value"]
-        selectedOption?: Option
-        selectedOptions?: Option[]
+        items?: Item[]
         error?: string
-        isMultiple?: boolean
         readonly?: boolean
         class?: ClassValue
-    } = $props()
+        name?: string
+        required?: boolean
+        placeholder?: string
+    } & (
+        | {
+              multiple?: false
+              value?: Item["value"]
+              values?: never
+          }
+        | {
+              multiple: true
+              values?: Item["value"][]
+              value?: never
+          }
+    ) = $props()
 
-    let trigger = $state<HTMLButtonElement>()
+    const selected = {
+        get value() {
+            if (multiple) return values
+            return value ? [value] : []
+        },
+        set value(newValue) {
+            if (multiple) values = newValue
+            else value = newValue[0]
+        },
+    }
+
+    let collection = $derived(
+        createListCollection({
+            items: items,
+        }),
+    )
+
     let isOpen = $state(false)
 
-    $effect(() => {
-        if (selectedOption) {
-            selectedOptionValue = selectedOption.value
-        }
-    })
-
-    if (selectedOptionValue) {
-        selectedOption = options.find(
-            (option) => option.value === selectedOptionValue,
-        )
+    const handleDeselect = (value: Item["value"]) => {
+        values = values.filter((v) => v !== value)
     }
 
-    const handleTriggerToggle = () => {
-        isOpen = !isOpen
+    const isSelected = (value: Item["value"]) => {
+        return values.some((v) => v === value)
     }
 
-    const handleTriggerClose = () => {
-        isOpen = false
-    }
-
-    const handleSelect = (value: Option["value"]) => {
-        selectedOptions = [
-            ...selectedOptions,
-            ...options.filter((option) => option.value === value),
-        ]
-    }
-
-    const handleSingleSelect = (value: Option["value"]) => {
-        selectedOption = options.filter((option) => option.value === value)[0]
-    }
-
-    const handleDeselect = (value: Option["value"]) => {
-        selectedOptions = selectedOptions.filter(
-            (option) => option.value !== value,
-        )
-    }
-
-    const handleSelectToggle = (value: Option["value"]) => {
-        if (isSelected(value)) {
-            handleDeselect(value)
-        } else {
-            handleSelect(value)
-        }
-    }
-
-    const isSelected = (
-        value: Option["value"],
-        _selectedOptions?: Option[],
-    ) => {
-        return !!selectedOptions.filter((option) => option.value === value)[0]
-    }
-
-    const isSingleSelected = (
-        value: Option["value"],
-        _selectedOption?: Option,
-    ) => {
-        return selectedOption?.value === value
-    }
-
-    const handleMenuCloseOnEsxape = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-            handleTriggerClose()
-        }
-    }
+    const selectedItems = $derived(
+        selected.value.flatMap(
+            (v) => collection.items.find((item) => item.value === v) ?? [],
+        ),
+    )
 </script>
 
-<svelte:window
-    onscroll={handleTriggerClose}
-    onkeydown={handleMenuCloseOnEsxape}
-/>
-<svelte:document onmouseleave={handleTriggerClose} />
+<svelte:window onscroll={() => (isOpen = false)} />
+<svelte:document onmouseleave={() => (isOpen = false)} />
 
-<div class="grid gap-2 {class_}">
-    <div class="relative">
-        {@render Trigger()}
-        {@render SelectOptions()}
+<Select.Root
+    class={class_}
+    {collection}
+    bind:value={selected.value}
+    bind:open={isOpen}
+    {multiple}
+    {name}
+>
+    {#if label}
+        <Select.Label class="mb-0.5">
+            {#snippet asChild(props)}
+                <!-- {...props()}  -->
+                <Label {label} {required} />
+            {/snippet}
+        </Select.Label>
+    {/if}
+
+    <div class="grid gap-2">
+        <div class="relative">
+            {@render Trigger()}
+            {@render SelectOptions()}
+        </div>
+
+        {#if multiple && values.length}
+            {@render SelectedItems()}
+        {/if}
+
+        {#if error}
+            <Description type="error">{error}</Description>
+        {/if}
     </div>
 
-    {#if selectedOptions.length && isMultiple}
-        {@render SelectedOptions()}
-    {/if}
-
-    {#if error}
-        <Description type="error">{error}</Description>
-    {/if}
-</div>
+    <Select.HiddenSelect />
+</Select.Root>
 
 {#snippet Trigger()}
-    <button
-        type="button"
-        bind:this={trigger}
-        class={[
-            "z-2 flex h-11 w-full items-center justify-between rounded bg-gray-700 px-4 hover:bg-gray-600",
-            { "pointer-events-none opacity-50": readonly },
-        ]}
-        onclick={handleTriggerToggle}
-    >
-        {#if selectedOption?.value}
-            <span>{selectedOption.label}</span>
-        {:else}
-            <span>{label}</span>
-        {/if}
-        <IconCaretDownRegular class="text-gray-500" />
-    </button>
+    <Select.Control>
+        <Select.Trigger
+            class={[
+                "z-2 flex h-11 w-full items-center justify-between rounded bg-gray-700 px-4 hover:bg-gray-600",
+                { "pointer-events-none opacity-50": readonly },
+            ]}
+        >
+            <Select.ValueText {placeholder} />
+            <div class="flex items-center">
+                <Select.ClearTrigger class="flex h-11 items-center px-2">
+                    <IconXRegular />
+                </Select.ClearTrigger>
+                <Select.Indicator>
+                    <IconCaretDownRegular class="text-gray-500" />
+                </Select.Indicator>
+            </div>
+        </Select.Trigger>
+    </Select.Control>
 {/snippet}
 
 {#snippet SelectOptions()}
-    <OutClick
-        onOutClick={handleTriggerClose}
-        excludeElements={trigger}
-        data-state={isOpen ? "open" : "closed"}
-        hidden={!isOpen}
-        class={[
-            "absolute inset-x-0 top-full z-1 w-full translate-y-2 overflow-hidden rounded-t rounded-b bg-gray-700",
-            "data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2",
-            "data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:slide-out-to-top-2",
-        ]}
-    >
-        {#if options.length}
-            <ul>
-                {#each options as option}
-                    {@render SelectOption(option)}
-                {/each}
-            </ul>
-        {:else}
-            <p>No options to select!</p>
-        {/if}
-    </OutClick>
-{/snippet}
-
-{#snippet SelectOption(option: Option)}
-    <li class="group">
-        <button
-            type="button"
-            class="outline-inset flex w-full items-center gap-2 px-4 py-2 text-sm group-first:pt-4 group-last:pb-4 hover:bg-gray-600"
-            onclick={() => {
-                if (isMultiple) {
-                    handleSelectToggle(option.value)
-                } else {
-                    handleSingleSelect(option.value)
-                    handleTriggerClose()
-                }
-            }}
+    <!-- <Portal> -->
+    <Select.Positioner class="w-full">
+        <Select.Content
+            class={[
+                "z-1 overflow-hidden rounded-t rounded-b bg-gray-700",
+                "data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2",
+                "data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:slide-out-to-top-2",
+            ]}
         >
-            {#if isMultiple}
-                {#if isSelected(option.value, selectedOptions)}
-                    <IconCheckSquareRegular class="text-xl" />
-                {:else}
-                    <IconSquareRegular class="text-xl" />
-                {/if}
+            <!-- <Select.ItemGroup>
+                    <Select.ItemGroupLabel>Frameworks</Select.ItemGroupLabel> -->
+            {#if collection.items.length}
+                {#each collection.items as item}
+                    <Select.Item class="group first:pt-2 last:pb-2" {item}>
+                        <div
+                            class="outline-inset flex w-full items-center gap-2 px-4 py-2 text-sm group-hover:bg-gray-600"
+                        >
+                            {#if multiple}
+                                {#if isSelected(item.value)}
+                                    <IconCheckSquareRegular class="text-xl" />
+                                {:else}
+                                    <IconSquareRegular class="text-xl" />
+                                {/if}
+                            {:else}
+                                <!-- <Select.ItemIndicator> -->
+                                <IconCheckRegular
+                                    class={[
+                                        "text-xl",
+                                        {
+                                            hide: !selectedItems.find(
+                                                (i) => i.value === item.value,
+                                            ),
+                                        },
+                                    ]}
+                                />
+                                <!-- </Select.ItemIndicator> -->
+                            {/if}
+                            <Select.ItemText>{item.label}</Select.ItemText>
+                        </div>
+                    </Select.Item>
+                {/each}
             {:else}
-                <IconCheckCircleRegular
-                    class={[
-                        "text-xl",
-                        {
-                            hide: !isSingleSelected(
-                                option.value,
-                                selectedOption,
-                            ),
-                        },
-                    ]}
-                />
+                <p>Nothing to select.</p>
             {/if}
-            <span>{option.label}</span>
-        </button>
-    </li>
+            <!-- </Select.ItemGroup> -->
+        </Select.Content>
+    </Select.Positioner>
+    <!-- </Portal> -->
 {/snippet}
 
-{#snippet SelectedOptions()}
+{#snippet SelectedItems()}
     <ul class="flex flex-wrap gap-2">
-        {#each selectedOptions as option}
-            {@render SelectedOption(option)}
+        {#each selectedItems as item}
+            {@render SelectedItem(item)}
         {/each}
     </ul>
 {/snippet}
 
-{#snippet SelectedOption(option: Option)}
+{#snippet SelectedItem(item: Item)}
     <li class="flex items-center rounded bg-gray-700">
         <button
             type="button"
@@ -220,10 +208,10 @@
             ) ?
                 'pointer-events-none opacity-50'
             :   ''}"
-            onclick={() => handleDeselect(option.value)}
+            onclick={() => handleDeselect(item.value)}
         >
             <IconXSquareRegular />
         </button>
-        <span class="pr-2 text-xs">{option.label}</span>
+        <span class="pr-2 text-xs">{item.label}</span>
     </li>
 {/snippet}

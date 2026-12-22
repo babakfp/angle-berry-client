@@ -18,7 +18,6 @@
     import {
         isContextMenuOpen,
         isReplying,
-        isTouchDeviceContextMenuOpen,
         messageIdToEdit,
         messageInputElement,
         replyTargetMessage,
@@ -85,10 +84,13 @@
     let isSomethingWentWrongWhenFetchingOlderMessages = $state(false)
     let pageNumberFortheNextOlderMessagesToFetch = 2
     const handleScroll = async (e: Event) => {
+        isContextMenuOpen._ = false
+
         // Is reached the top of the scrollable?
         // Added + 200 to fetch the data earlier for a better UX
         if (
-            pageNumberFortheNextOlderMessagesToFetch <= pbMessages.totalPages
+            !isFetchingOlderMessages
+            && pageNumberFortheNextOlderMessagesToFetch <= pbMessages.totalPages
             && Math.abs((e.target as HTMLOListElement).scrollTop) + 200
                 >= (e.target as HTMLOListElement).scrollHeight
                     - (e.target as HTMLOListElement).clientHeight
@@ -129,11 +131,6 @@
                 throw error
             }
         }
-
-        if (isContextMenuOpen._ || isTouchDeviceContextMenuOpen._) {
-            isContextMenuOpen._ = false
-            isTouchDeviceContextMenuOpen._ = false
-        }
     }
 </script>
 
@@ -164,29 +161,33 @@
     {/snippet}
 
     {#if messages._ && messages._.items.length}
-        <ol
-            id="messages-wrapper"
-            class="flex flex-col-reverse content-start items-start overflow-y-auto overscroll-y-contain py-4 sm:text-sm"
-            onscroll={handleScroll}
-        >
-            {#each messages._?.items ?? [] as message (message.id)}
-                <Message {loggedInUser} {message} />
-            {/each}
-            {#if isFetchingOlderMessages}
-                <div class="mx-auto flex items-center gap-2 px-4 text-gray-500">
-                    {#if isSomethingWentWrongWhenFetchingOlderMessages}
-                        <p>
-                            Something went wrong! Maybe refreshing the page can
-                            solve the problem.
-                        </p>
-                        <button type="button">Try again</button>
-                    {:else}
-                        <p>Fetching older messages</p>
-                        <IconSpinnerRegular class="animate-spin text-xl" />
-                    {/if}
-                </div>
-            {/if}
-        </ol>
+        <ContextMenu {loggedInUser}>
+            <ol
+                id="messages-wrapper"
+                class="flex flex-col-reverse content-start items-start overflow-y-auto overscroll-y-contain py-4 sm:text-sm"
+                onscroll={handleScroll}
+            >
+                {#each messages._?.items ?? [] as message (message.id)}
+                    <Message {loggedInUser} {message} />
+                {/each}
+                {#if isFetchingOlderMessages}
+                    <div
+                        class="mx-auto flex items-center gap-2 px-4 text-gray-500"
+                    >
+                        {#if isSomethingWentWrongWhenFetchingOlderMessages}
+                            <p>
+                                Something went wrong! Maybe refreshing the page
+                                can solve the problem.
+                            </p>
+                            <button type="button">Try again</button>
+                        {:else}
+                            <p>Fetching older messages</p>
+                            <IconSpinnerRegular class="animate-spin text-xl" />
+                        {/if}
+                    </div>
+                {/if}
+            </ol>
+        </ContextMenu>
     {:else}
         <p class="px-4 py-6 text-center">No messages found!</p>
     {/if}
@@ -278,6 +279,5 @@
         />
     </form>
 
-    <ContextMenu {loggedInUser} />
     <MessageDeleteModal />
 </SideDrawer>

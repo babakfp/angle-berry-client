@@ -4,16 +4,6 @@ export const isContextMenuOpen = $state({
     _: false,
 })
 
-export const isTouchDeviceContextMenuOpen = $state({
-    _: false,
-})
-
-export const contextMenuTargetEvent = $state<{
-    _: MouseEvent | PointerEvent | undefined
-}>({
-    _: undefined,
-})
-
 export const contextMenuTargetMessage = $state<{
     _: RealtimeMessagesResponse | undefined
 }>({

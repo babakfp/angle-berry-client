@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { Menu } from "@ark-ui/svelte/menu"
     import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte"
     import IconCircleRegular from "phosphor-icons-svelte/IconCircleRegular.svelte"
     import { highlightAnimate } from "#/utilities/highlightAnimate.ts"
@@ -7,13 +8,7 @@
         UsersResponse,
     } from "#/utilities/pb/index.ts"
     import { shrinkHeight } from "#/utilities/shrinkHeight.ts"
-    import {
-        contextMenuTargetEvent,
-        contextMenuTargetMessage,
-        isContextMenuOpen,
-        isTouchDeviceContextMenuOpen,
-        selectedMessageIds,
-    } from "../chatStates.svelte"
+    import { isContextMenuOpen, selectedMessageIds } from "../chatStates.svelte"
     import MessageDateAndTime from "./MessageDateAndTime.svelte"
     import MessageReplyPreview from "./MessageReplyPreview.svelte"
 
@@ -31,6 +26,12 @@
 
     let highlight = $state<HTMLDivElement>()
 
+    const animateHighlight = () => {
+        if (highlight) {
+            interval = highlightAnimate(highlight, interval)
+        }
+    }
+
     const handleClick = (e: MouseEvent) => {
         if (selectedMessageIds._.length) {
             if (selectedMessageIds._.includes(message.id)) {
@@ -42,98 +43,107 @@
             }
             // @ts-expect-error TODO
         } else if (e.pointerType !== "mouse") {
-            if (isTouchDeviceContextMenuOpen._) {
+            if (isContextMenuOpen._) {
                 isContextMenuOpen._ = false
-                contextMenuTargetEvent._ = undefined
-                contextMenuTargetMessage._ = undefined
-            } else {
-                if (highlight) {
-                    interval = highlightAnimate(highlight, interval)
-                }
-                isContextMenuOpen._ = true
-                contextMenuTargetEvent._ = e
-                contextMenuTargetMessage._ = message
+                return
             }
-            isTouchDeviceContextMenuOpen._ = !isTouchDeviceContextMenuOpen._
+            // Ark opens on right-click or long-press, so fake a right-click for taps
+            e.currentTarget!.dispatchEvent(
+                new MouseEvent("contextmenu", {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: e.clientX,
+                    clientY: e.clientY,
+                }),
+            )
         }
     }
 </script>
 
 <li id={message.id} class={["w-full", { "ml-auto": isCurrentUser }]}>
-    <div
-        class={[
-            "relative grid gap-1.5 px-4 py-2",
-            { "bg-blue-400/10": selectedMessageIds._.includes(message.id) },
-        ]}
-        transition:shrinkHeight={{ duration: 200 }}
-        oncontextmenu={(e) => {
-            e.preventDefault()
-            if ("pointerType" in e && e.pointerType !== "mouse") return
-            if (highlight) {
-                interval = highlightAnimate(highlight, interval)
-            }
-            isContextMenuOpen._ = true
-            contextMenuTargetEvent._ = e
-            contextMenuTargetMessage._ = message
-        }}
-    >
-        <div
-            bind:this={highlight}
-            class="reply-highlight absolute inset-0 -z-1 bg-gray-50/10 opacity-0 duration-150 ease-in-out"
-        ></div>
-
-        {#if !isCurrentUser}
-            <span class="text-2xs font-semibold text-gray-500 uppercase">
-                {message.expand.user.username}
-                {message.expand.user.isAdmin ? "- admin" : ""}
-            </span>
-        {/if}
-
-        <div
-            class={[
-                "message-content-wrapper relative z-1 max-w-80 rounded bg-gray-700 break-words shadow",
-                isCurrentUser ?
-                    "justify-self-end rounded-br-[2px] bg-[#7e6dd1]! text-gray-50"
-                :   "justify-self-start rounded-tl-[2px]",
-            ]}
-        >
-            {#if message.expand?.repliedTo}
-                {@const msg = message.expand?.repliedTo}
-                <MessageReplyPreview
-                    id={msg.id}
-                    username={msg.expand.user.username}
-                    content={msg.content}
-                />
-            {/if}
-
-            <div class="py-2 pr-4 pl-3 select-text" onclick={handleClick}>
-                {@html message.content}
-            </div>
-        </div>
-
-        <MessageDateAndTime
-            {isCurrentUser}
-            created={message.created}
-            updated={message.updated}
-        />
-
-        {#if selectedMessageIds._.length}
+    <Menu.ContextTrigger value={message.id}>
+        {#snippet asChild(props)}
             <div
+                {...props({
+                    oncontextmenu: () => {
+                        animateHighlight()
+                        isContextMenuOpen._ = true
+                    },
+                })}
                 class={[
-                    "absolute bottom-6 flex text-xl",
-                    isCurrentUser ? "left-4" : "right-4",
+                    "relative grid gap-1.5 px-4 py-2",
+                    {
+                        "bg-blue-400/10": selectedMessageIds._.includes(
+                            message.id,
+                        ),
+                    },
                 ]}
+                transition:shrinkHeight={{ duration: 200 }}
             >
-                {#if selectedMessageIds._.includes(message.id)}
-                    <IconCheckCircleRegular class="text-green-400" />
-                {:else}
-                    <IconCircleRegular />
-                {/if}
-            </div>
-        {/if}
+                <div
+                    bind:this={highlight}
+                    class="reply-highlight absolute inset-0 -z-1 bg-gray-50/10 opacity-0 duration-150 ease-in-out"
+                ></div>
 
-        <div class="absolute inset-0" onclick={handleClick}></div>
-    </div>
+                {#if !isCurrentUser}
+                    <span
+                        class="text-2xs font-semibold text-gray-500 uppercase"
+                    >
+                        {message.expand.user.username}
+                        {message.expand.user.isAdmin ? "- admin" : ""}
+                    </span>
+                {/if}
+
+                <div
+                    class={[
+                        "message-content-wrapper relative z-1 max-w-80 rounded bg-gray-700 break-words shadow",
+                        isCurrentUser ?
+                            "justify-self-end rounded-br-[2px] bg-[#7e6dd1]! text-gray-50"
+                        :   "justify-self-start rounded-tl-[2px]",
+                    ]}
+                >
+                    {#if message.expand?.repliedTo}
+                        {@const msg = message.expand?.repliedTo}
+                        <MessageReplyPreview
+                            id={msg.id}
+                            username={msg.expand.user.username}
+                            content={msg.content}
+                        />
+                    {/if}
+
+                    <div
+                        class="py-2 pr-4 pl-3 select-text"
+                        onclick={handleClick}
+                    >
+                        {@html message.content}
+                    </div>
+                </div>
+
+                <MessageDateAndTime
+                    {isCurrentUser}
+                    created={message.created}
+                    updated={message.updated}
+                />
+
+                {#if selectedMessageIds._.length}
+                    <div
+                        class={[
+                            "absolute bottom-6 flex text-xl",
+                            isCurrentUser ? "left-4" : "right-4",
+                        ]}
+                    >
+                        {#if selectedMessageIds._.includes(message.id)}
+                            <IconCheckCircleRegular class="text-green-400" />
+                        {:else}
+                            <IconCircleRegular />
+                        {/if}
+                    </div>
+                {/if}
+
+                <div class="absolute inset-0" onclick={handleClick}></div>
+            </div>
+        {/snippet}
+    </Menu.ContextTrigger>
 </li>
 
 <style>

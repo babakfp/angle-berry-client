@@ -39,7 +39,7 @@
     <Portal>
         <Drawer.Backdrop
             class={[
-                "sm:top-header fixed inset-0 top-0 z-40 bg-[black]/40",
+                "sm:top-header fixed inset-0 top-0 bg-[black]/40",
                 "data-[state=open]:animate-in data-[state=open]:fade-in",
                 "data-[state=closed]:animate-out data-[state=closed]:fade-out",
             ]}

@@ -1,3 +1,5 @@
+@layer theme, base, svelte-hot-french-toast, components, utilities;
+
 @import "tailwindcss";
 @import "tailwindcss-addons";
 @import "tw-animate-css";
@@ -37,11 +39,18 @@
 }
 
 @utility container {
-    @apply mx-auto px-4;
+    @apply mx-auto max-w-(--breakpoint-lg) px-4;
 }
 
 @utility outline-inset {
     @apply -outline-offset-2;
+}
+
+@utility reset-autofill-input {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 9999px var(--color-background);
+    caret-color: var(--color-foreground);
 }
 
 @utility link {
@@ -97,9 +106,6 @@
     th {
         @apply font-semibold;
     }
-    .container {
-        @apply max-w-(--breakpoint-lg)!;
-    }
 }
 
 /* Outline */
@@ -116,17 +122,11 @@
     }
 }
 
-.svelte-hot-french-toast__base {
-    @apply bg-gray-700! pl-4!;
-}
-
-.svelte-hot-french-toast__message {
-    @apply text-foreground! text-sm;
-}
-
-@utility reset-autofill-input {
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: var(--color-foreground);
-    box-shadow: inset 0 0 0 9999px var(--color-background);
-    caret-color: var(--color-foreground);
+@layer components {
+    .svelte-hot-french-toast__base {
+        @apply bg-gray-700 pl-4;
+    }
+    .svelte-hot-french-toast__message {
+        @apply text-foreground text-sm;
+    }
 }

@@ -22,10 +22,10 @@
 
 <Dialog.Root open={!!isOpen} onOpenChange={({ open }) => (isOpen = open)}>
     <Portal>
-        <Dialog.Backdrop class="bg-background/50 fixed inset-0 z-50" />
+        <Dialog.Backdrop class="bg-background/50 fixed inset-0" />
         <Dialog.Positioner
             class={[
-                "fixed inset-0 z-50 flex h-dvh w-dvw items-center justify-center",
+                "fixed inset-0 flex h-dvh w-dvw items-center justify-center",
                 isFullSize ? "p-0 sm:p-8" : "p-8",
             ]}
         >

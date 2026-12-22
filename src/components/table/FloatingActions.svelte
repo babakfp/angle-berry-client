@@ -15,7 +15,7 @@
 
 <div
     class={[
-        "fixed inset-x-0 bottom-4 z-50 px-4 duration-150 sm:bottom-8 sm:mx-auto sm:max-w-xl",
+        "fixed inset-x-0 bottom-4 z-15 px-4 duration-150 sm:bottom-8 sm:mx-auto sm:max-w-xl",
         { "hide translate-y-4 sm:translate-y-8": !selectedItemIds.length },
     ]}
 >

@@ -138,7 +138,7 @@
     <Portal>
         <Menu.Positioner>
             <Menu.Content
-                class="z-50 max-h-56 max-w-48 min-w-36 overflow-y-auto overscroll-y-contain rounded bg-gray-600 p-1 text-xs shadow outline-hidden"
+                class="max-h-56 max-w-48 min-w-36 overflow-y-auto overscroll-y-contain rounded bg-gray-600 p-1 text-xs shadow outline-hidden"
             >
                 {#if target}
                     {#if !hasSelection || !isTargetSelected}

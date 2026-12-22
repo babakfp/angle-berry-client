@@ -26,7 +26,7 @@
     const isHome = $derived(page.url.pathname === "/")
 </script>
 
-<header class="h-header bg-background sticky top-0 z-50 overflow-x-clip shadow">
+<header class="h-header bg-background sticky top-0 z-10 overflow-x-clip shadow">
     <div class="container flex h-full justify-between px-0">
         <svelte:element
             this={isHome ? "div" : "a"}

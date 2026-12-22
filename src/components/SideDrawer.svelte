@@ -48,10 +48,10 @@
         <Dialog.Positioner>
             <Dialog.Content
                 class={[
-                    "bg-background fixed inset-0 z-50 grid h-dvh",
+                    "bg-background fixed inset-0 z-30 grid h-dvh",
                     "data-[state=open]:animate-in data-[state=open]:fade-in",
                     "data-[state=closed]:animate-out data-[state=closed]:fade-out",
-                    "sm:top-header sm:h-dvh-minus-header sm:left-auto sm:z-40 sm:w-96",
+                    "sm:top-header sm:h-dvh-minus-header sm:left-auto sm:w-96",
                     "sm:data-[state=open]:slide-in-from-right-4",
                     "sm:data-[state=closed]:slide-out-to-right-4",
                     classContent,

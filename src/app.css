@@ -89,11 +89,8 @@
         --header: --spacing(16);
         --dvh-minus-header: calc(100dvh - var(--header));
     }
-    ::-webkit-scrollbar {
-        @apply h-0 w-0;
-    }
     * {
-        @apply drag-none outline-offset-0 outline-transparent;
+        @apply drag-none scrollbar-none outline-offset-0 outline-transparent;
     }
     b,
     strong,

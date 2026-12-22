@@ -68,8 +68,10 @@
                 messageIdToEdit._ = undefined
             }
 
-            // TODO: ???
-            update({ navigate: false })
+            await update({ navigate: false })
+            // it shows that input is focused after sending, but i do't see the caret in it and can't type
+            // SvelteKit also clears the page's text selection in a setTimeout just after moving focus. That runs after your focus() call, and it's what removes the caret.
+            setTimeout(() => messageInputElement._?.focus())
         }
     }
 

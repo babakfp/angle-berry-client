@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Drawer } from "@ark-ui/svelte/drawer"
+    import { Dialog } from "@ark-ui/svelte/dialog"
     import IconChatCenteredRegular from "phosphor-icons-svelte/IconChatCenteredRegular.svelte"
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
@@ -149,7 +149,7 @@
     }}
 >
     {#snippet Trigger()}
-        <Drawer.Trigger
+        <Dialog.Trigger
             class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
             title="Chat"
         >
@@ -159,7 +159,7 @@
                     {unreadMessagesLength._}
                 </NotificationBlob>
             {/if}
-        </Drawer.Trigger>
+        </Dialog.Trigger>
     {/snippet}
 
     {#if messages._ && messages._.items.length}

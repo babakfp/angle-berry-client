@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Drawer } from "@ark-ui/svelte/drawer"
+    import { Dialog } from "@ark-ui/svelte/dialog"
     import IconBellSimpleRegular from "phosphor-icons-svelte/IconBellSimpleRegular.svelte"
     import { fly } from "svelte/transition"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
@@ -36,7 +36,7 @@
     }}
 >
     {#snippet Trigger()}
-        <Drawer.Trigger
+        <Dialog.Trigger
             class="outline-inset relative flex items-center px-2 text-2xl duration-150 hover:text-gray-50"
             title="Notifications"
         >
@@ -46,7 +46,7 @@
                     {unseenEventsLength._}
                 </NotificationBlob>
             {/if}
-        </Drawer.Trigger>
+        </Dialog.Trigger>
     {/snippet}
 
     <div bind:this={ref}>

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Drawer } from "@ark-ui/svelte/drawer"
+    import { Dialog } from "@ark-ui/svelte/dialog"
     import { Portal } from "@ark-ui/svelte/portal"
     import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte"
     import type { Snippet } from "svelte"
@@ -15,7 +15,7 @@
     }: {
         title?: string
         classContent?: ClassValue
-        onOpenChange?: Drawer.RootProps["onOpenChange"]
+        onOpenChange?: Dialog.RootProps["onOpenChange"]
         Trigger: Snippet
         children: Snippet
     } = $props()
@@ -29,23 +29,24 @@
     })
 </script>
 
-<Drawer.Root
+<Dialog.Root
     bind:open
     modal={false}
+    closeOnInteractOutside
     {onOpenChange}
     onFocusOutside={(e) => e.preventDefault()}
 >
     {@render Trigger()}
     <Portal>
-        <Drawer.Backdrop
+        <Dialog.Backdrop
             class={[
                 "sm:top-header fixed inset-0 top-0 bg-[black]/40",
                 "data-[state=open]:animate-in data-[state=open]:fade-in",
                 "data-[state=closed]:animate-out data-[state=closed]:fade-out",
             ]}
         />
-        <Drawer.Positioner>
-            <Drawer.Content
+        <Dialog.Positioner>
+            <Dialog.Content
                 class={[
                     "bg-background fixed inset-0 z-50 grid h-dvh",
                     "data-[state=open]:animate-in data-[state=open]:fade-in",
@@ -55,17 +56,16 @@
                     "sm:data-[state=closed]:slide-out-to-right-4",
                     classContent,
                 ]}
-                draggable={false}
             >
-                <Drawer.CloseTrigger
+                <Dialog.CloseTrigger
                     class="bg-background outline-inset sticky top-0 z-1 flex h-14 w-full items-center justify-between self-start border-b border-gray-50/5 px-4 sm:hidden"
                 >
-                    <Drawer.Title>{title || "Close"}</Drawer.Title>
+                    <Dialog.Title>{title || "Close"}</Dialog.Title>
                     <IconXRegular class="text-2xl" />
-                </Drawer.CloseTrigger>
+                </Dialog.CloseTrigger>
 
                 {@render children()}
-            </Drawer.Content>
-        </Drawer.Positioner>
+            </Dialog.Content>
+        </Dialog.Positioner>
     </Portal>
-</Drawer.Root>
+</Dialog.Root>

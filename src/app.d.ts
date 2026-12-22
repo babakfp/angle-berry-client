@@ -1,4 +1,4 @@
-import type { PocketBaseType, UsersResponse } from "$lib/utilities/pb"
+import type { PocketBaseType, UsersResponse } from "#/utilities/pb/index.ts"
 
 declare global {
     namespace App {

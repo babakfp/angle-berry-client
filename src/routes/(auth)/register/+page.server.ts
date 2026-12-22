@@ -5,7 +5,7 @@ import {
     pbHandleClientResponseError,
     pbHandleFormActionError,
     type UsersResponse,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 import { schema } from "../(lib)/schema"
 import type { Actions, PageServerLoad } from "./$types"
 

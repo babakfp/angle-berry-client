@@ -2,7 +2,7 @@ import { error, redirect } from "@sveltejs/kit"
 import {
     ClientResponseError,
     pbHandleClientResponseError,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 import type { PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals }) => {

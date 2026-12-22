@@ -1,4 +1,9 @@
 {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "files.associations": {
+        "*.css": "tailwindcss"
+    },
     "files.readonlyInclude": {
         "src/lib/utilities/pb/types/generated.ts": true
     }

@@ -6,7 +6,7 @@ import {
     type RealtimeEventsResponse,
     type RealtimeMessagesResponse,
     type TiersResponse,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 import type { LayoutServerLoad } from "./$types"
 
 export const load: LayoutServerLoad = async ({ locals }) => {

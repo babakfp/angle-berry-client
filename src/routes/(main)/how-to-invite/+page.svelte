@@ -2,8 +2,8 @@
     import { copyText } from "svelte-copy"
     import toast from "svelte-hot-french-toast"
     import { page } from "$app/state"
-    import Input from "$lib/components/form/Input.svelte"
-    import InputTextButton from "$lib/components/form/InputTextButton.svelte"
+    import Input from "#/components/form/Input.svelte"
+    import InputTextButton from "#/components/form/InputTextButton.svelte"
 
     let { data } = $props()
 

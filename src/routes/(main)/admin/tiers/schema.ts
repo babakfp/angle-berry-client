@@ -1,6 +1,6 @@
 import { valibot } from "sveltekit-superforms/adapters"
 import * as v from "valibot"
-import { TIERS_RECORD_VISIBILITY_OPTIONS } from "$lib/utilities/pb"
+import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
 
 const create = valibot(
     v.object({

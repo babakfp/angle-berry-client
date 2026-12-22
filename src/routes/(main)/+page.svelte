@@ -1,5 +1,5 @@
 <script lang="ts">
-    import * as TiersTable from "$lib/components/TiersTable"
+    import * as TiersTable from "#/components/TiersTable/index.ts"
 
     let { data } = $props()
 </script>

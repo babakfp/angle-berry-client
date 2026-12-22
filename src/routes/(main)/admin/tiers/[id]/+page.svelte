@@ -2,13 +2,13 @@
     import toast from "svelte-hot-french-toast"
     import { fade } from "svelte/transition"
     import { superForm } from "sveltekit-superforms/client"
-    import { PUBLIC_PB_URL } from "$env/static/public"
-    import Form from "$lib/components/form/Form.svelte"
-    import Input from "$lib/components/form/Input.svelte"
-    import Select from "$lib/components/form/Select.svelte"
-    import Modal from "$lib/components/Modal.svelte"
-    import { capitalizeFirstLetter } from "$lib/utilities/capitalizeFirstLetter"
-    import { TIERS_RECORD_VISIBILITY_OPTIONS } from "$lib/utilities/pb"
+    import { PUBLIC_PB_URL } from "$app/env/public"
+    import Form from "#/components/form/Form.svelte"
+    import Input from "#/components/form/Input.svelte"
+    import Select from "#/components/form/Select.svelte"
+    import Modal from "#/components/Modal.svelte"
+    import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
+    import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
     import { schema } from "../schema"
     import VideoGalleryItem from "../VideoGalleryItem.svelte"
 
@@ -30,13 +30,9 @@
     let selectedVideos = $derived(
         data.videos.filter((v) => $updateFormData.videos.includes(v.id)),
     )
-
     const visibilityOptions = Object.values(
         TIERS_RECORD_VISIBILITY_OPTIONS,
-    ).map((value) => ({
-        value,
-        label: capitalizeFirstLetter(value),
-    }))
+    ).map((value) => ({ value, label: capitalizeFirstLetter(value) }))
 
     let selectedVisibility = $state({
         value: data.tier.visibility,

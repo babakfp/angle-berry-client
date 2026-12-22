@@ -1,17 +1,12 @@
 import { error } from "@sveltejs/kit"
 import PocketBase from "pocketbase"
-import { PUBLIC_PB_URL } from "$env/static/public"
+import { PUBLIC_PB_URL } from "$app/env/public"
 import {
     ClientResponseError,
     pbHandleClientResponseError,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 
 export const handle = async ({ event, resolve }) => {
-    if (!PUBLIC_PB_URL)
-        error(500, {
-            message: "Missing REQUIRED Environment Variable PUBLIC_PB_URL",
-        })
-
     event.locals.pb = new PocketBase(PUBLIC_PB_URL)
     event.locals.pb.authStore.loadFromCookie(
         event.request.headers.get("cookie") || "",

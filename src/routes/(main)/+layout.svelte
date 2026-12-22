@@ -1,17 +1,17 @@
 <script lang="ts">
     import { onDestroy, onMount, type Snippet } from "svelte"
-    import AnimatePageNavigation from "$lib/components/AnimatePageNavigation.svelte"
-    import Header from "$lib/parts/Header/Header.svelte"
-    import { events, unseenEventsLength } from "$lib/stores/events.svelte"
-    import { messages, unreadMessagesLength } from "$lib/stores/messages.svelte"
-    import { pb } from "$lib/stores/pb.svelte"
+    import AnimatePageNavigation from "#/components/AnimatePageNavigation.svelte"
+    import Header from "#/parts/Header/Header.svelte"
+    import { events, unseenEventsLength } from "#/stores/events.svelte.ts"
+    import { messages, unreadMessagesLength } from "#/stores/messages.svelte.ts"
+    import { pb } from "#/stores/pb.svelte.ts"
     import {
         ClientResponseError,
         pbHandleClientResponseError,
         type MessagesResponse,
         type TiersResponse,
         type UsersResponse,
-    } from "$lib/utilities/pb"
+    } from "#/utilities/pb/index.ts"
 
     let {
         data = $bindable(),

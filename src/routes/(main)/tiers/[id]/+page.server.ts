@@ -4,7 +4,7 @@ import {
     pbHandleClientResponseError,
     type TiersResponse,
     type VideosResponse,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 import type { PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals, params }) => {

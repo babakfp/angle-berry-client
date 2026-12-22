@@ -1,10 +1,10 @@
 <script lang="ts">
     import toast from "svelte-hot-french-toast"
     import { superForm } from "sveltekit-superforms/client"
-    import { PUBLIC_PB_URL } from "$env/static/public"
-    import DropZone from "$lib/components/form/DropZone.svelte"
-    import Form from "$lib/components/form/Form.svelte"
-    import FloatingActions from "$lib/components/table/FloatingActions.svelte"
+    import { PUBLIC_PB_URL } from "$app/env/public"
+    import DropZone from "#/components/form/DropZone.svelte"
+    import Form from "#/components/form/Form.svelte"
+    import FloatingActions from "#/components/table/FloatingActions.svelte"
     import VideoGalleryItem from "../tiers/VideoGalleryItem.svelte"
     import { formats, schema } from "./schema"
 
@@ -21,7 +21,6 @@
     const { form: deleteForm } = superForm(data.deleteForm, {
         validators: schema.delete,
     })
-
     let videos = $state<FileList>()
 
     $effect(() => {

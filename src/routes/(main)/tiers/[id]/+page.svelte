@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { PUBLIC_PB_URL } from "$env/static/public"
-    import * as TiersTable from "$lib/components/TiersTable"
-    import Video from "$lib/components/Video.svelte"
+    import { PUBLIC_PB_URL } from "$app/env/public"
+    import * as TiersTable from "#/components/TiersTable/index.ts"
+    import Video from "#/components/Video.svelte"
 
     let { data } = $props()
 </script>

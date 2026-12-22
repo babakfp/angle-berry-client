@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Checkbox from "$lib/components/form/Checkbox.svelte"
-    import Video from "$lib/components/Video.svelte"
+    import Checkbox from "#/components/form/Checkbox.svelte"
+    import Video from "#/components/Video.svelte"
 
     let {
         src,

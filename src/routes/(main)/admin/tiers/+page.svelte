@@ -11,8 +11,8 @@
         ThCheckbox,
         Thead,
         Tr,
-    } from "$lib/components/table/index"
-    import { capitalizeFirstLetter } from "$lib/utilities/capitalizeFirstLetter"
+    } from "#/components/table/index.ts"
+    import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
 
     let { data, form } = $props()
 

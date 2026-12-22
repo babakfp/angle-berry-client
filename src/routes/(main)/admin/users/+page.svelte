@@ -6,7 +6,7 @@
         Th,
         Thead,
         Tr,
-    } from "$lib/components/table/index"
+    } from "#/components/table/index.ts"
 
     let { data } = $props()
 </script>

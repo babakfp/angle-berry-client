@@ -1,11 +1,11 @@
 import { error, fail, redirect } from "@sveltejs/kit"
 import { setError, superValidate } from "sveltekit-superforms/server"
-import { isUserACreatedBeforeUserB } from "$lib/utilities/isUserACreatedBeforeUserB"
+import { isUserACreatedBeforeUserB } from "#/utilities/isUserACreatedBeforeUserB.ts"
 import {
     ClientResponseError,
     pbHandleClientResponseError,
     pbHandleFormActionError,
-} from "$lib/utilities/pb"
+} from "#/utilities/pb/index.ts"
 import type { Actions, PageServerLoad } from "./$types"
 import { schema } from "./schema"
 

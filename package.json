@@ -44,5 +44,6 @@
         "vite": "^8.4.5"
     },
     "packageManager": "pnpm@12.30.1",
-    "type": "module"
+    "type": "module",
+    "private": true
 }

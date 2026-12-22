@@ -29,10 +29,14 @@
     })
 </script>
 
-<Drawer.Root bind:open modal={false} {onOpenChange}>
+<Drawer.Root
+    bind:open
+    modal={false}
+    {onOpenChange}
+    onFocusOutside={(e) => e.preventDefault()}
+>
     {@render Trigger()}
     <Portal>
-        <!-- TODO: --z-index -->
         <Drawer.Backdrop
             class={[
                 "sm:top-header fixed inset-0 top-0 z-40 bg-[black]/40",

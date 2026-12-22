@@ -5,7 +5,7 @@
     import { PUBLIC_PB_URL } from "$app/env/public"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
-    import Modal from "#/components/Modal.svelte"
+    import Dialog from "#/components/Dialog.svelte"
     import Select from "#/components/Select.svelte"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
@@ -104,7 +104,7 @@
     </Form>
 </div>
 
-<Modal
+<Dialog
     title="Videos gallery"
     bind:isOpen={isGalleryPopupOpen}
     isFullSize={true}
@@ -130,4 +130,4 @@
             Close
         </button>
     {/snippet}
-</Modal>
+</Dialog>

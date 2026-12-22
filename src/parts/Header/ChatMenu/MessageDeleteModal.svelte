@@ -1,6 +1,6 @@
 <script lang="ts">
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
-    import Modal from "#/components/Modal.svelte"
+    import Dialog from "#/components/Dialog.svelte"
     import { messages } from "#/states/messages.svelte.ts"
     import { pb } from "#/states/pb.svelte.ts"
     import {
@@ -62,7 +62,7 @@
     }
 </script>
 
-<Modal
+<Dialog
     title="Delete message"
     description="Are you sure you want to delete this message?"
     bind:isOpen={isDeletePopupOpen}
@@ -90,4 +90,4 @@
             {/if}
         </button>
     {/snippet}
-</Modal>
+</Dialog>

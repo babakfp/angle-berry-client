@@ -1,9 +1,9 @@
 <script lang="ts">
+    import "#/app.css"
     import { onMount, type Snippet } from "svelte"
     import { Toaster } from "svelte-hot-french-toast"
     import { LoadingBar } from "svelte-loading-bar"
     import { preventSomeDefaultEvents } from "#/utilities/preventSomeDefaultEvents.ts"
-    import "#/app.css"
 
     let {
         children,

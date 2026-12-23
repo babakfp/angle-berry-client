@@ -1,12 +1,6 @@
 <script lang="ts">
     import { page } from "$app/state"
-    import type {
-        ListResult,
-        RealtimeEventsResponse,
-        RealtimeMessagesResponse,
-        TiersResponse,
-        UsersResponse,
-    } from "#/utilities/pb/index.ts"
+    import type { TiersResponse, UsersResponse } from "#/utilities/pb/index.ts"
     import ChatMenu from "./ChatMenu/ChatMenu.svelte"
     import EventsMenu from "./EventsMenu/EventsMenu.svelte"
     import UserMenu from "./UserMenu/UserMenu.svelte"
@@ -14,13 +8,9 @@
     let {
         loggedInUser,
         tiers,
-        pbEvents,
-        pbMessages,
     }: {
         loggedInUser: UsersResponse
         tiers: TiersResponse[]
-        pbEvents: ListResult<RealtimeEventsResponse>
-        pbMessages: ListResult<RealtimeMessagesResponse>
     } = $props()
 
     const isHome = $derived(page.url.pathname === "/")
@@ -40,8 +30,8 @@
         </svelte:element>
 
         <div class="flex">
-            <EventsMenu {loggedInUser} {pbEvents} />
-            <ChatMenu {loggedInUser} {pbMessages} />
+            <EventsMenu {loggedInUser} />
+            <ChatMenu {loggedInUser} />
             <UserMenu {loggedInUser} {tiers} />
         </div>
     </div>

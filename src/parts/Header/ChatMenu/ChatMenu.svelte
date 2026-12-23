@@ -29,13 +29,9 @@
 
     let {
         loggedInUser,
-        pbMessages,
     }: {
         loggedInUser: UsersResponse
-        pbMessages: ListResult<RealtimeMessagesResponse>
     } = $props()
-
-    messages._ = pbMessages
 
     let messageInputValue = $state("")
 
@@ -86,13 +82,14 @@
     let isSomethingWentWrongWhenFetchingOlderMessages = $state(false)
     let pageNumberFortheNextOlderMessagesToFetch = 2
     const handleScroll = async (e: Event) => {
+        if (!messages._) return
         isContextMenuOpen._ = false
 
         // Is reached the top of the scrollable?
         // Added + 200 to fetch the data earlier for a better UX
         if (
             !isFetchingOlderMessages
-            && pageNumberFortheNextOlderMessagesToFetch <= pbMessages.totalPages
+            && pageNumberFortheNextOlderMessagesToFetch <= messages._.totalPages
             && Math.abs((e.target as HTMLOListElement).scrollTop) + 200
                 >= (e.target as HTMLOListElement).scrollHeight
                     - (e.target as HTMLOListElement).clientHeight

@@ -14,14 +14,10 @@
     } from "#/utilities/pb/index.ts"
 
     let {
-        pbEvents,
         loggedInUser,
     }: {
-        pbEvents: ListResult<RealtimeEventsResponse>
         loggedInUser: UsersResponse
     } = $props()
-
-    events._ = pbEvents
 
     let ref = $state<HTMLDivElement>()
 </script>

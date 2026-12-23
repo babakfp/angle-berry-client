@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount, type Snippet } from "svelte"
+    import { onDestroy, onMount, untrack, type Snippet } from "svelte"
     import AnimatePageNavigation from "#/components/AnimatePageNavigation.svelte"
     import Header from "#/parts/Header/Header.svelte"
     import { events, unseenEventsLength } from "#/states/events.svelte.ts"
@@ -20,6 +20,9 @@
         data: any
         children: Snippet
     } = $props()
+
+    events._ = untrack(() => data.events)
+    messages._ = untrack(() => data.messages)
 
     onMount(async () => {
         try {
@@ -168,12 +171,7 @@
     })
 </script>
 
-<Header
-    loggedInUser={data.loggedInUser}
-    tiers={data.tiers}
-    pbEvents={data.events}
-    pbMessages={data.messages}
-/>
+<Header loggedInUser={data.loggedInUser} tiers={data.tiers} />
 
 <AnimatePageNavigation
     class="min-h-dvh-minus-header container grid content-start items-start pt-12 pb-24"

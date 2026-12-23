@@ -233,9 +233,6 @@ importers:
       svelte-check:
         specifier: ^4.8.2
         version: 4.8.2(picomatch@4.0.7)(svelte@5.63.0)(typescript@7.1.2)
-      svelte-copy:
-        specifier: ^2.0.0
-        version: 2.0.0(svelte@5.63.0)
       svelte-hot-french-toast:
         specifier: ^4.1.2
         version: 4.1.2(svelte@5.63.0)
@@ -1650,11 +1647,6 @@ packages:
     peerDependencies:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
-
-  svelte-copy@2.0.0:
-    resolution: {integrity: sha512-wJ784qrc9CF7EtrlT2kwJfHnqae/pp4fkgzYeUxex4iFBm6HosT2904t5cZZ1GAZzg/z9V+lCZVP5rpiYsN6Tw==}
-    peerDependencies:
-      svelte: ^5.0.0
 
   svelte-hot-french-toast@4.1.2:
     resolution: {integrity: sha512-ZfPwc73T6yxs9MG29hPzXcNS1AbOzCUtRadn3fY4UqfF7bWslDIdY+aleN0Wsr/YFShnyIs6E6agwvxcqbrFGQ==}
@@ -3382,10 +3374,6 @@ snapshots:
       typescript: 7.1.2
     transitivePeerDependencies:
       - picomatch
-
-  svelte-copy@2.0.0(svelte@5.63.0):
-    dependencies:
-      svelte: 5.63.0
 
   svelte-hot-french-toast@4.1.2(svelte@5.63.0):
     dependencies:

@@ -31,7 +31,6 @@
         "prettier-plugin-tailwindcss": "^0.8.1",
         "svelte": "^5.63.0",
         "svelte-check": "^4.8.2",
-        "svelte-copy": "^2.0.0",
         "svelte-hot-french-toast": "^4.1.2",
         "svelte-loading-bar": "^3.0.0",
         "sveltekit-superforms": "^3.1.0",

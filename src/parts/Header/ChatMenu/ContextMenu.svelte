@@ -8,7 +8,6 @@
     import IconPencilSimpleRegular from "phosphor-icons-svelte/IconPencilSimpleRegular.svelte"
     import IconTrashSimpleRegular from "phosphor-icons-svelte/IconTrashSimpleRegular.svelte"
     import type { Snippet } from "svelte"
-    import { copyText } from "svelte-copy"
     import { messages } from "#/states/messages.svelte.ts"
     import type { UsersResponse } from "#/utilities/pb/index.ts"
     import {
@@ -82,7 +81,7 @@
                 .join("<br><br>---<br><br>")
                 .concat("<br><br>")
         }
-        await copyText(text.replaceAll("<br>", "\n"))
+        await navigator.clipboard.writeText(text.replaceAll("<br>", "\n"))
         copyTimeoutId = setTimeout(() => {
             isContextMenuOpen._ = false
             copyTimeoutId = undefined

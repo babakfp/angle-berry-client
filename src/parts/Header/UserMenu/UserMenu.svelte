@@ -4,7 +4,6 @@
     import IconCrownSimpleRegular from "phosphor-icons-svelte/IconCrownSimpleRegular.svelte"
     import IconGaugeRegular from "phosphor-icons-svelte/IconGaugeRegular.svelte"
     import IconUserRegular from "phosphor-icons-svelte/IconUserRegular.svelte"
-    import { copyText } from "svelte-copy"
     import toast from "svelte-hot-french-toast"
     import { beforeNavigate } from "$app/navigation"
     import { page } from "$app/state"
@@ -89,7 +88,7 @@
                         type="button"
                         class="group outline-inset border-y border-gray-50/5 p-4"
                         onclick={async () => {
-                            await copyText(
+                            await navigator.clipboard.writeText(
                                 `${page.url.origin}/register?id=${loggedInUser.id}`,
                             )
                             toast.success(

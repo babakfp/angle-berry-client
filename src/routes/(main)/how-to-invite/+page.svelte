@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { copyText } from "svelte-copy"
     import toast from "svelte-hot-french-toast"
     import { page } from "$app/state"
     import Input from "#/components/form/Input.svelte"
@@ -8,7 +7,9 @@
     let { data } = $props()
 
     const copyInviteLink = async () => {
-        await copyText(`${page.url.origin}/register?id=${data.loggedInUser.id}`)
+        await navigator.clipboard.writeText(
+            `${page.url.origin}/register?id=${data.loggedInUser.id}`,
+        )
         toast.success("Your invite link is copied to Clipboard.")
     }
 </script>

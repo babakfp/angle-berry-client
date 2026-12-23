@@ -136,7 +136,7 @@
     {@render children?.()}
 
     <Portal>
-        <Menu.Positioner>
+        <Menu.Positioner class="z-40">
             <Menu.Content
                 class="max-h-56 max-w-48 min-w-36 overflow-y-auto overscroll-y-contain rounded bg-gray-600 p-1 text-xs shadow outline-hidden"
             >

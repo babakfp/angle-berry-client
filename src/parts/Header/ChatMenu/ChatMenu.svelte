@@ -201,8 +201,7 @@
         ]}
         method="post"
         action="/chat"
-        // TODO: ???
-        use:enhance={submitMessage}
+        {@attach enhance(submitMessage)}
         bind:this={formElement}
     >
         {#if isReplying._}

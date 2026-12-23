@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { superForm } from "sveltekit-superforms/client"
     import { PUBLIC_PB_URL } from "$app/env/public"
@@ -14,13 +15,15 @@
         form: uploadForm,
         errors: uploadFormErrors,
         validateForm: uploadFormValidateForm,
-    } = superForm(data.uploadForm, {
-        validators: schema.upload,
-    })
+    } = superForm(
+        untrack(() => data.uploadForm),
+        { validators: schema.upload },
+    )
 
-    const { form: deleteForm } = superForm(data.deleteForm, {
-        validators: schema.delete,
-    })
+    const { form: deleteForm } = superForm(
+        untrack(() => data.deleteForm),
+        { validators: schema.delete },
+    )
     let videos = $state<FileList>()
 
     $effect(() => {

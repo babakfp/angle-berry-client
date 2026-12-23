@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { fade } from "svelte/transition"
     import { superForm } from "sveltekit-superforms/client"
@@ -19,13 +20,19 @@
         errors: updateFormErrors,
         constraints: updateFormConstraints,
         validateForm: updateFormValidate,
-    } = superForm(data.formUpdate, { validators: schema.update })
+    } = superForm(
+        untrack(() => data.formUpdate),
+        { validators: schema.update },
+    )
 
-    if (!$updateFormData.name) $updateFormData.name = data.tier.name
-    if (!$updateFormData.price) $updateFormData.price = data.tier.price
-    if (!$updateFormData.invites) $updateFormData.invites = data.tier.invites
+    if (!$updateFormData.name)
+        $updateFormData.name = untrack(() => data.tier.name)
+    if (!$updateFormData.price)
+        $updateFormData.price = untrack(() => data.tier.price)
+    if (!$updateFormData.invites)
+        $updateFormData.invites = untrack(() => data.tier.invites)
     if (!$updateFormData.videos.length)
-        $updateFormData.videos = data.tier.videos
+        $updateFormData.videos = untrack(() => data.tier.videos)
 
     let selectedVideos = $derived(
         data.videos.filter((v) => $updateFormData.videos.includes(v.id)),
@@ -43,7 +50,10 @@
     let isGalleryPopupOpen = $state(false)
 
     const { errors: deleteFormErrors, validateForm: deleteFormValidate } =
-        superForm(data.formDelete, { validators: schema.delete.single })
+        superForm(
+            untrack(() => data.formDelete),
+            { validators: schema.delete.single },
+        )
 </script>
 
 <svelte:head>

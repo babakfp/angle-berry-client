@@ -68,7 +68,7 @@
         shouldFocusInput = true
     }
 
-    const copyMessage = () => {
+    const copyMessage = async () => {
         let text = target?.content ?? ""
         if (hasSelection) {
             text = (messages._?.items ?? [])
@@ -82,7 +82,7 @@
                 .join("<br><br>---<br><br>")
                 .concat("<br><br>")
         }
-        copyText(text.replaceAll("<br>", "\n"))
+        await copyText(text.replaceAll("<br>", "\n"))
         copyTimeoutId = setTimeout(() => {
             isContextMenuOpen._ = false
             copyTimeoutId = undefined

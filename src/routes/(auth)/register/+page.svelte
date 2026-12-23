@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { superForm } from "sveltekit-superforms/client"
     import Form from "#/components/form/Form.svelte"
@@ -16,7 +17,10 @@
         errors,
         constraints,
         validateForm,
-    } = superForm(data.form, { validators: schema })
+    } = superForm(
+        untrack(() => data.form),
+        { validators: schema },
+    )
     export const snapshot = { capture, restore }
 </script>
 

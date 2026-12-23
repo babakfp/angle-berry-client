@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { superForm } from "sveltekit-superforms/client"
     import Checkbox from "#/components/form/Checkbox.svelte"
@@ -15,16 +16,22 @@
         errors,
         constraints,
         validateForm,
-    } = superForm(data.form, { validators: schema })
+    } = superForm(
+        untrack(() => data.form),
+        { validators: schema },
+    )
 
-    if (!$formData.isAdmin) $formData.isAdmin = data.targetUser.isAdmin
+    if (!$formData.isAdmin)
+        $formData.isAdmin = untrack(() => data.targetUser.isAdmin)
     if (!$formData.retainedTiers.length)
-        $formData.retainedTiers = data.targetUser.retainedTiers
+        $formData.retainedTiers = untrack(() => data.targetUser.retainedTiers)
 
     let selectedRetainedTiers = $state(
-        data.tiers
-            .filter((tier) => $formData.retainedTiers.includes(tier.id))
-            .map((tier) => tier.id),
+        untrack(() =>
+            data.tiers
+                .filter((tier) => $formData.retainedTiers.includes(tier.id))
+                .map((tier) => tier.id),
+        ),
     )
 
     $effect(() => {

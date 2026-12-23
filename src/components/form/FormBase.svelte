@@ -81,7 +81,7 @@
 <form
     class={class_}
     method="post"
-    use:enhance={handleFormSubmit}
+    {@attach enhance(handleFormSubmit)}
     novalidate
     {action}
     enctype={allowUpload ? "multipart/form-data" : undefined}

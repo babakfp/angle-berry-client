@@ -20,7 +20,7 @@
         message: RealtimeMessagesResponse
     } = $props()
 
-    const isCurrentUser = message.expand.user.id === loggedInUser.id
+    const isCurrentUser = $derived(message.expand.user.id === loggedInUser.id)
 
     let interval = $state<number>()
 

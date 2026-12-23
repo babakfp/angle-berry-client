@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { fade } from "svelte/transition"
     import { superForm } from "sveltekit-superforms/client"
@@ -19,7 +20,10 @@
         errors,
         constraints,
         validateForm,
-    } = superForm(data.form, { validators: schema.create })
+    } = superForm(
+        untrack(() => data.form),
+        { validators: schema.create },
+    )
 
     let isGalleryPopupOpen = $state(false)
 

@@ -7,8 +7,8 @@
 
     let { data } = $props()
 
-    const copyInviteLink = () => {
-        copyText(`${page.url.origin}/register?id=${data.loggedInUser.id}`)
+    const copyInviteLink = async () => {
+        await copyText(`${page.url.origin}/register?id=${data.loggedInUser.id}`)
         toast.success("Your invite link is copied to Clipboard.")
     }
 </script>

@@ -1,11 +1,12 @@
 <script lang="ts">
     import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
+    import { valibot } from "sveltekit-superforms/adapters"
     import { superForm } from "sveltekit-superforms/client"
     import Form from "#/components/form/Form.svelte"
     import PasswordField from "#/components/form/PasswordField.svelte"
     import UsernameField from "#/components/form/UsernameField.svelte"
-    import { schema } from "../(lib)/schema"
+    import { LoginSchema } from "#/schemas/auth.ts"
     import Wrapper from "../(lib)/Wrapper.svelte"
     import LoginWithoutRegistering from "./(lib)/LoginWithoutRegistering.svelte"
 
@@ -20,7 +21,7 @@
         validateForm,
     } = superForm(
         untrack(() => data.form),
-        { validators: schema },
+        { validators: valibot(LoginSchema) },
     )
 
     export const snapshot = { capture, restore }

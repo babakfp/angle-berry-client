@@ -2,15 +2,16 @@
     import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { fade } from "svelte/transition"
+    import { valibot } from "sveltekit-superforms/adapters"
     import { superForm } from "sveltekit-superforms/client"
     import { PUBLIC_PB_URL } from "$app/env/public"
     import Dialog from "#/components/Dialog.svelte"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
     import Select from "#/components/Select.svelte"
+    import { TierSchema } from "#/schemas/tiers.ts"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
-    import { schema } from "../schema"
     import VideoGalleryItem from "../VideoGalleryItem.svelte"
 
     let { data, form } = $props()
@@ -22,7 +23,7 @@
         validateForm,
     } = superForm(
         untrack(() => data.form),
-        { validators: schema.create },
+        { validators: valibot(TierSchema) },
     )
 
     let isGalleryPopupOpen = $state(false)

@@ -1,14 +1,15 @@
 import { fail, redirect } from "@sveltejs/kit"
+import { valibot } from "sveltekit-superforms/adapters"
 import { superValidate } from "sveltekit-superforms/server"
+import { MessageSchema } from "#/schemas/messages.ts"
 import { pbHandleFormActionError } from "#/utilities/pb/helpers.ts"
 import type { Actions } from "./$types"
-import { schema } from "./schema"
 
 export const actions = {
     default: async ({ locals, request }) => {
         if (!locals.loggedInUser) redirect(303, "/login")
 
-        const form = await superValidate(request, schema)
+        const form = await superValidate(request, valibot(MessageSchema))
 
         if (!form.valid) {
             return fail(400, { form })

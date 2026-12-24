@@ -1,11 +1,12 @@
 import { error, fail, redirect } from "@sveltejs/kit"
+import { valibot } from "sveltekit-superforms/adapters"
 import { superValidate } from "sveltekit-superforms/server"
+import { DeleteSingleTierSchema, TierSchema } from "#/schemas/tiers.ts"
 import {
     ClientResponseError,
     pbHandleClientResponseError,
     pbHandleFormActionError,
 } from "#/utilities/pb/index.ts"
-import { schema } from "../schema"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -14,8 +15,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
         error(401, "You are not authorized to see this page!")
 
     const [formUpdate, formDelete] = await Promise.all([
-        superValidate(schema.update),
-        superValidate(schema.delete.single),
+        superValidate(valibot(TierSchema)),
+        superValidate(valibot(DeleteSingleTierSchema)),
     ])
 
     try {
@@ -39,7 +40,7 @@ export const actions = {
         if (!locals.loggedInUser.isAdmin)
             error(401, "You are not authorized to perform this action!")
 
-        const formUpdate = await superValidate(request, schema.update)
+        const formUpdate = await superValidate(request, valibot(TierSchema))
         if (!formUpdate.valid) return fail(400, { formUpdate })
 
         try {
@@ -57,7 +58,10 @@ export const actions = {
         if (!locals.loggedInUser.isAdmin)
             error(401, "You are not authorized to perform this action!")
 
-        const formDelete = await superValidate(request, schema.delete.single)
+        const formDelete = await superValidate(
+            request,
+            valibot(DeleteSingleTierSchema),
+        )
 
         if (!formDelete.valid) {
             return fail(400, { formDelete })

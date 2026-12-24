@@ -1,13 +1,14 @@
 <script lang="ts">
     import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
+    import { valibot } from "sveltekit-superforms/adapters"
     import { superForm } from "sveltekit-superforms/client"
     import Checkbox from "#/components/form/Checkbox.svelte"
     import Form from "#/components/form/Form.svelte"
     import Input from "#/components/form/Input.svelte"
     import Select from "#/components/Select.svelte"
+    import { UserSchema } from "#/schemas/users.ts"
     import { isUserACreatedBeforeUserB } from "#/utilities/isUserACreatedBeforeUserB.ts"
-    import { schema } from "./schema"
 
     let { data, form } = $props()
 
@@ -18,7 +19,7 @@
         validateForm,
     } = superForm(
         untrack(() => data.form),
-        { validators: schema },
+        { validators: valibot(UserSchema) },
     )
 
     if (!$formData.isAdmin)

@@ -1,7 +1,8 @@
 import { fail, redirect } from "@sveltejs/kit"
+import { valibot } from "sveltekit-superforms/adapters"
 import { superValidate } from "sveltekit-superforms/server"
+import { LoginSchema } from "#/schemas/auth.ts"
 import { pbHandleFormActionError } from "#/utilities/pb/helpers.ts"
-import { schema } from "../(lib)/schema"
 import type { Actions, PageServerLoad } from "./$types"
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     }
 
     return {
-        form: await superValidate(schema),
+        form: await superValidate(valibot(LoginSchema)),
     }
 }
 
@@ -20,7 +21,7 @@ export const actions = {
             redirect(303, "/")
         }
 
-        const form = await superValidate(request, schema)
+        const form = await superValidate(request, valibot(LoginSchema))
 
         if (!form.valid) {
             return fail(400, { form })

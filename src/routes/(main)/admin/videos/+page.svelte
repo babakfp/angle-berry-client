@@ -1,13 +1,18 @@
 <script lang="ts">
     import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
+    import { valibot } from "sveltekit-superforms/adapters"
     import { superForm } from "sveltekit-superforms/client"
     import { PUBLIC_PB_URL } from "$app/env/public"
     import DropZone from "#/components/form/DropZone.svelte"
     import Form from "#/components/form/Form.svelte"
     import FloatingActions from "#/components/table/FloatingActions.svelte"
+    import {
+        ALLOWED_VIDEO_FORMATS,
+        DeleteVideosSchema,
+        UploadVideosSchema,
+    } from "#/schemas/videos.ts"
     import VideoGalleryItem from "../tiers/VideoGalleryItem.svelte"
-    import { formats, schema } from "./schema"
 
     let { data, form } = $props()
 
@@ -17,12 +22,12 @@
         validateForm: uploadFormValidateForm,
     } = superForm(
         untrack(() => data.uploadForm),
-        { validators: schema.upload },
+        { validators: valibot(UploadVideosSchema) },
     )
 
     const { form: deleteForm } = superForm(
         untrack(() => data.deleteForm),
-        { validators: schema.delete },
+        { validators: valibot(DeleteVideosSchema) },
     )
     let videos = $state<FileList>()
 
@@ -51,7 +56,7 @@
     <DropZone
         bind:files={videos}
         name="videos"
-        accept={formats.map((format) => `.${format}`).join(",")}
+        accept={ALLOWED_VIDEO_FORMATS.map((format) => `.${format}`).join(",")}
         multiple
         error={$uploadFormErrors.videos?._errors?.[0]
             || $uploadFormErrors.videos?.[0]?.[0]

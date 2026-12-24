@@ -1,12 +1,13 @@
 import { error, fail, redirect } from "@sveltejs/kit"
+import { valibot } from "sveltekit-superforms/adapters"
 import { superValidate, withFiles } from "sveltekit-superforms/server"
+import { DeleteVideosSchema, UploadVideosSchema } from "#/schemas/videos.ts"
 import {
     ClientResponseError,
     pbHandleClientResponseError,
     pbHandleFormActionError,
 } from "#/utilities/pb/index.ts"
 import type { Actions, PageServerLoad } from "./$types"
-import { schema } from "./schema.js"
 
 export const load: PageServerLoad = async ({ locals }) => {
     if (!locals.loggedInUser) redirect(303, "/login")
@@ -14,8 +15,8 @@ export const load: PageServerLoad = async ({ locals }) => {
         error(401, "You are not authorized to see this page!")
 
     const [uploadForm, deleteForm] = await Promise.all([
-        superValidate(schema.upload),
-        superValidate(schema.delete),
+        superValidate(valibot(UploadVideosSchema)),
+        superValidate(valibot(DeleteVideosSchema)),
     ])
 
     try {
@@ -36,7 +37,10 @@ export const actions = {
         if (!locals.loggedInUser.isAdmin)
             error(401, "You are not authorized to perform this action!")
 
-        const uploadForm = await superValidate(request, schema.upload)
+        const uploadForm = await superValidate(
+            request,
+            valibot(UploadVideosSchema),
+        )
         if (!uploadForm.valid) return fail(400, withFiles({ uploadForm }))
 
         try {
@@ -56,7 +60,10 @@ export const actions = {
         if (!locals.loggedInUser.isAdmin)
             error(401, "You are not authorized to perform this action!")
 
-        const deleteForm = await superValidate(request, schema.delete)
+        const deleteForm = await superValidate(
+            request,
+            valibot(DeleteVideosSchema),
+        )
 
         if (!deleteForm.valid) {
             return fail(400, { deleteForm })

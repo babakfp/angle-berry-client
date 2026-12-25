@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { Collapsible } from "@ark-ui/svelte/collapsible"
+    import IconCaretDownBold from "phosphor-icons-svelte/IconCaretDownBold.svelte"
     import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { valibot } from "sveltekit-superforms/adapters"
@@ -8,8 +10,6 @@
     import UsernameField from "#/components/form/UsernameField.svelte"
     import { LoginSchema } from "#/schemas/auth.ts"
     import Wrapper from "../(lib)/Wrapper.svelte"
-    import { Collapsible } from "@ark-ui/svelte/collapsible"
-    import IconCaretDownBold from "phosphor-icons-svelte/IconCaretDownBold.svelte"
 
     let { data, form } = $props()
 

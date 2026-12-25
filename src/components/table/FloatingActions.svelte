@@ -28,7 +28,7 @@
             Clear selection
         </button>
 
-        <button type="submit" class="btn btn-danger w-full sm:order-3">
+        <button type="submit" class="btn btn-danger sm:order-3">
             Delete selected
         </button>
     </div>

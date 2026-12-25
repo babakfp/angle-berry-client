@@ -114,6 +114,6 @@
         onClearSelection={() => (selectedTierIds = [])}
     />
     {#each selectedTierIds as id}
-        <input type="hidden" name="ids" value={id} checked />
+        <input type="hidden" name="tierIds" value={id} checked />
     {/each}
 </FormBase>

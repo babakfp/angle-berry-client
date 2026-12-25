@@ -49,7 +49,7 @@ export const actions = {
 
         try {
             await Promise.all(
-                form.data.ids.map((id) =>
+                form.data.tierIds.map((id) =>
                     locals.pb.collection("tiers").delete(id),
                 ),
             )

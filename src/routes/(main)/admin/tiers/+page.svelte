@@ -1,6 +1,7 @@
 <script lang="ts">
     import toast from "svelte-hot-french-toast"
     import type { ChangeEventHandler } from "svelte/elements"
+    import FormBase from "#/components/form/FormBase.svelte"
     import {
         FloatingActions,
         Table,
@@ -31,6 +32,8 @@
             selectedTierIds = []
         }
     }
+
+    $inspect(selectedTierIds)
 </script>
 
 <svelte:head>
@@ -99,8 +102,18 @@
     </Tbody>
 </Table>
 
-<FloatingActions
-    bind:selectedItemIds={selectedTierIds}
-    deleteActionAttribute="?/delete"
-    deleteInputNameAttribute="ids"
-/>
+<FormBase
+    action="?/delete"
+    onSuccess={() => {
+        selectedTierIds = []
+        toast.success("Deleted successfully!")
+    }}
+>
+    <FloatingActions
+        selectionCount={selectedTierIds.length}
+        onClearSelection={() => (selectedTierIds = [])}
+    />
+    {#each selectedTierIds as id}
+        <input type="hidden" name="ids" value={id} checked />
+    {/each}
+</FormBase>

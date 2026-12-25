@@ -6,6 +6,7 @@
     import { PUBLIC_PB_URL } from "$app/env/public"
     import DropZone from "#/components/form/DropZone.svelte"
     import Form from "#/components/form/Form.svelte"
+    import FormBase from "#/components/form/FormBase.svelte"
     import FloatingActions from "#/components/table/FloatingActions.svelte"
     import {
         ALLOWED_VIDEO_FORMATS,
@@ -77,8 +78,18 @@
     {/each}
 </ul>
 
-<FloatingActions
-    bind:selectedItemIds={$deleteForm.videos}
-    deleteActionAttribute="?/delete"
-    deleteInputNameAttribute="videos"
-/>
+<FormBase
+    action="?/delete"
+    onSuccess={() => {
+        $deleteForm.videos = []
+        toast.success("Deleted successfully!")
+    }}
+>
+    <FloatingActions
+        selectionCount={$deleteForm.videos.length}
+        onClearSelection={() => ($deleteForm.videos = [])}
+    />
+    {#each $deleteForm.videos as id}
+        <input type="hidden" name="videos" value={id} checked />
+    {/each}
+</FormBase>

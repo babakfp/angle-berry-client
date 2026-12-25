@@ -144,7 +144,9 @@
         onRedirect={() => {
             toast.success("Deleted successfully!")
         }}
-    />
+    >
+        <input type="hidden" name="tierId" value={data.tier.id} />
+    </Form>
 </div>
 
 <Dialog

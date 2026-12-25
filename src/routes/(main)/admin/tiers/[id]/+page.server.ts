@@ -53,7 +53,7 @@ export const actions = {
 
         redirect(303, "/admin/tiers")
     },
-    delete: async ({ locals, request, params }) => {
+    delete: async ({ locals, request }) => {
         if (!locals.loggedInUser) redirect(303, "/login")
         if (!locals.loggedInUser.isAdmin)
             error(401, "You are not authorized to perform this action!")
@@ -68,7 +68,7 @@ export const actions = {
         }
 
         try {
-            await locals.pb.collection("tiers").delete(params.id)
+            await locals.pb.collection("tiers").delete(formDelete.data.tierId)
         } catch (e) {
             return pbHandleFormActionError(e, { formDelete })
         }

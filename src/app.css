@@ -102,7 +102,7 @@
         --dvh-minus-header: calc(100dvh - var(--header));
     }
     * {
-        @apply drag-none scrollbar-none outline-offset-0 outline-transparent;
+        @apply drag-none scrollbar-none;
     }
     b,
     strong,
@@ -114,10 +114,10 @@
 /* Outline */
 @layer base {
     * {
-        @apply outline-2 outline-solid focus-visible:outline-[orange];
+        @apply focus-visible:outline-2 focus-visible:outline-[orange];
     }
     a {
-        @apply outline-dashed;
+        @apply focus-visible:outline-dashed;
     }
     input,
     textarea {

@@ -180,17 +180,18 @@
                             onSelect={deleteMessages}
                         />
                     {/if}
-                    {#if isTargetSelected}
-                        <MessageContextMenuItem
-                            title="Clear Selection"
-                            Icon={IconCheckCircleRegular}
-                            onSelect={clearSelection}
-                        />
-                    {:else}
+                    {#if !isTargetSelected}
                         <MessageContextMenuItem
                             title="Select"
                             Icon={IconCheckCircleRegular}
                             onSelect={selectMessage}
+                        />
+                    {/if}
+                    {#if hasSelection}
+                        <MessageContextMenuItem
+                            title="Clear Selection"
+                            Icon={IconCheckCircleRegular}
+                            onSelect={clearSelection}
                         />
                     {/if}
                 {/if}

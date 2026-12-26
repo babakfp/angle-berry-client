@@ -118,7 +118,7 @@
         >
             <Select.ValueText {placeholder} />
             <div class="flex items-center">
-                <Select.ClearTrigger class="flex h-11 items-center px-2">
+                <Select.ClearTrigger class="flex h-11 items-center px-2 outline-inset">
                     <IconXRegular />
                 </Select.ClearTrigger>
                 <Select.Indicator>

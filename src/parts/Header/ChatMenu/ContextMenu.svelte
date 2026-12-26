@@ -2,7 +2,8 @@
     import { Menu } from "@ark-ui/svelte/menu"
     import { Portal } from "@ark-ui/svelte/portal"
     import IconArrowUUpLeftRegular from "phosphor-icons-svelte/IconArrowUUpLeftRegular.svelte"
-    import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte"
+    import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
+    import IconXSquareRegular from "phosphor-icons-svelte/IconXSquareRegular.svelte"
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
     import IconCopySimpleRegular from "phosphor-icons-svelte/IconCopySimpleRegular.svelte"
     import IconPencilSimpleRegular from "phosphor-icons-svelte/IconPencilSimpleRegular.svelte"
@@ -183,14 +184,14 @@
                     {#if !isTargetSelected}
                         <MessageContextMenuItem
                             title="Select"
-                            Icon={IconCheckCircleRegular}
+                            Icon={IconCheckSquareRegular}
                             onSelect={selectMessage}
                         />
                     {/if}
                     {#if hasSelection}
                         <MessageContextMenuItem
                             title="Clear Selection"
-                            Icon={IconCheckCircleRegular}
+                            Icon={IconXSquareRegular}
                             onSelect={clearSelection}
                         />
                     {/if}

@@ -83,6 +83,13 @@
         isReplying._ ? replyTargetMessage._?.id : undefined,
     )
 
+    const shouldShowSenderName = (
+        items: RealtimeMessagesResponse[],
+        index: number,
+    ) =>
+        index === items.length - 1
+        || items[index].expand.user.id !== items[index + 1]?.expand.user.id
+
     let isFetchingOlderMessages = $state(false)
     let isSomethingWentWrongWhenFetchingOlderMessages = $state(false)
     let pageNumberFortheNextOlderMessagesToFetch = 2
@@ -171,8 +178,15 @@
                 class="flex flex-col-reverse content-start items-start overflow-y-auto overscroll-y-contain py-4 sm:text-sm"
                 onscroll={handleScroll}
             >
-                {#each messages?.items ?? [] as message (message.id)}
-                    <Message {loggedInUser} {message} />
+                {#each messages?.items ?? [] as message, index (message.id)}
+                    <Message
+                        {loggedInUser}
+                        {message}
+                        showSenderName={shouldShowSenderName(
+                            messages.items,
+                            index,
+                        )}
+                    />
                 {/each}
                 {#if isFetchingOlderMessages}
                     <div

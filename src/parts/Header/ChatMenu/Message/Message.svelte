@@ -15,9 +15,11 @@
     let {
         loggedInUser,
         message,
+        showSenderName = true,
     }: {
         loggedInUser: UsersResponse
         message: RealtimeMessagesResponse
+        showSenderName?: boolean
     } = $props()
 
     const isCurrentUser = $derived(message.expand.user.id === loggedInUser.id)
@@ -85,7 +87,7 @@
                     class="reply-highlight absolute inset-0 -z-1 bg-gray-50/10 opacity-0 duration-150 ease-in-out"
                 ></div>
 
-                {#if !isCurrentUser}
+                {#if !isCurrentUser && showSenderName}
                     <span
                         class="text-2xs font-semibold text-gray-500 uppercase"
                     >

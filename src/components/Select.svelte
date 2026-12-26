@@ -112,13 +112,15 @@
     <Select.Control>
         <Select.Trigger
             class={[
-                "z-2 flex h-11 w-full items-center justify-between rounded px-4 border-2 border-gray-700",
+                "z-2 flex h-11 w-full items-center justify-between rounded border-2 border-gray-700 px-4",
                 { "pointer-events-none opacity-50": readonly },
             ]}
         >
             <Select.ValueText {placeholder} />
             <div class="flex items-center">
-                <Select.ClearTrigger class="flex h-11 items-center px-2 outline-inset">
+                <Select.ClearTrigger
+                    class="outline-inset flex h-11 items-center px-2"
+                >
                     <IconXRegular />
                 </Select.ClearTrigger>
                 <Select.Indicator>

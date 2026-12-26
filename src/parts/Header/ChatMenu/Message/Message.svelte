@@ -82,7 +82,7 @@
                 class={[
                     "relative grid gap-1.5 px-4 py-2",
                     {
-                        "bg-gray-700/25": isSelected ,
+                        "bg-gray-700/25": isSelected,
                         "border-r-2": isSelected && isCurrentUser,
                         "border-l-2": isSelected && !isCurrentUser,
                     },

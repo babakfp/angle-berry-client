@@ -52,7 +52,7 @@
 @utility reset-autofill-input {
     -webkit-background-clip: text;
     -webkit-text-fill-color: var(--color-foreground);
-    box-shadow: inset 0 0 0 9999px var(--color-background);
+    box-shadow: inset 0 0 0 calc(infinity* 1px) var(--color-background);
     caret-color: var(--color-foreground);
 }
 

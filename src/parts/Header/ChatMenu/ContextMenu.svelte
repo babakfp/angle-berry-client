@@ -20,6 +20,7 @@
         loggedInUser,
         messages,
         children,
+        onEditMessage,
         isContextMenuOpen = $bindable(false),
         contextMenuTargetMessage = $bindable(),
         isReplying = $bindable(false),
@@ -32,6 +33,7 @@
         loggedInUser: UsersResponse
         messages: ListResult<RealtimeMessagesResponse> | undefined
         children?: Snippet
+        onEditMessage: (message: RealtimeMessagesResponse) => void
         isContextMenuOpen?: boolean
         contextMenuTargetMessage?: RealtimeMessagesResponse | undefined
         isReplying?: boolean
@@ -74,8 +76,7 @@
 
     const editMessage = () => {
         if (!target) return
-        messageIdToEdit = target.id
-        isReplying = false
+        onEditMessage(target)
         shouldFocusInput = true
     }
 

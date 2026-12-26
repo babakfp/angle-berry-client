@@ -4,7 +4,6 @@
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
-    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import SimpleForm from "#/components/form/SimpleForm.svelte"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
@@ -40,24 +39,15 @@
     let messageInputElement = $state<HTMLTextAreaElement>()
     let selectedMessageIds = $state<string[]>([])
 
-    // TODO: WTF IS THIS!!!
-    $effect(() => {
-        untrack(() => {
-            if (!messages) return
+    const isEditingMessage = $derived(!!messageIdToEdit)
 
-            sendMessage.fields.messageContent.set(
-                messages.items
-                    .find((msg) => msg.id === messageIdToEdit)
-                    ?.content.replaceAll("<br>", "\n") ?? "",
-            )
-        })
-    })
-
-    let isEditingMessage = $state(false)
-
-    $effect(() => {
-        isEditingMessage = !!messageIdToEdit
-    })
+    const editMessage = (message: RealtimeMessagesResponse) => {
+        messageIdToEdit = message.id
+        isReplying = false
+        sendMessage.fields.messageContent.set(
+            message.content.replaceAll("<br>", "\n"),
+        )
+    }
 
     let isSendingMessage = $state(false)
     const submitMessage = sendMessage.enhance(async (form) => {
@@ -189,6 +179,7 @@
         <ContextMenu
             {loggedInUser}
             {messages}
+            onEditMessage={editMessage}
             bind:isContextMenuOpen
             bind:contextMenuTargetMessage
             bind:isReplying

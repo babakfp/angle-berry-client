@@ -1,8 +1,9 @@
 <script lang="ts">
     import type { Snippet } from "svelte"
     import type { HTMLInputAttributes } from "svelte/elements"
+    import Description from "#/components/form/Description.svelte"
     import InputNumberButtons from "#/components/form/InputNumberButtons.svelte"
-    import InputWrapper from "#/components/form/InputWrapper.svelte"
+    import Label from "#/components/form/Label.svelte"
     import InputNative from "./InputNative.svelte"
 
     let {
@@ -13,7 +14,6 @@
         ...rest
     }: HTMLInputAttributes & {
         label?: string
-        value?: string | number
         error?: string
         buttons?: Snippet
     } = $props()
@@ -27,15 +27,27 @@
     {/if}
 {/snippet}
 
-<InputWrapper
-    {label}
-    required={Boolean(rest.required)}
-    for={String(rest.name)}
-    {error}
->
-    <InputNative {...rest} bind:value />
+<div class="group grid">
+    {#if label}
+        <Label
+            class="justify-self-start"
+            {label}
+            required={rest.required}
+            for={rest.name}
+        />
+    {/if}
 
-    {#snippet buttons()}
-        {@render buttonsInner()}
-    {/snippet}
-</InputWrapper>
+    <div class="relative mt-0.5">
+        <InputNative {...rest} bind:value />
+
+        <div
+            class="bg-background hide focus-within:show group-hover:show peer-focus:show absolute top-0.5 right-0.5 bottom-0.5 flex h-[calc(calc(100%-4px))] items-center rounded-r px-1.5 duration-150"
+        >
+            {@render buttonsInner()}
+        </div>
+    </div>
+
+    {#if error}
+        <Description variant="error" class="mt-1">{error}</Description>
+    {/if}
+</div>

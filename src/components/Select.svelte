@@ -17,7 +17,6 @@
         label,
         items = [],
         value = $bindable(),
-        values = $bindable([]),
         multiple,
         error,
         readonly,
@@ -25,6 +24,7 @@
         name,
         required,
         placeholder,
+        ...rest
     }: {
         label: string
         items?: Item[]
@@ -35,28 +35,25 @@
         required?: boolean
         placeholder?: string
     } & (
-        | {
-              multiple?: false
-              value?: Item["value"]
-              values?: never
-          }
-        | {
-              multiple: true
-              values?: Item["value"][]
-              value?: never
-          }
+        | { multiple?: false; value?: Item["value"] }
+        | { multiple: true; value?: Item["value"][] }
     ) = $props()
 
     const selected = {
-        get value() {
-            if (multiple) return values
+        get value(): Item["value"][] {
+            if (Array.isArray(value)) return value
             return value ? [value] : []
         },
         set value(newValue) {
-            if (multiple) values = newValue
-            else value = newValue[0]
+            value = multiple ? newValue : newValue[0]
         },
     }
+
+    const handleDeselect = (v: Item["value"]) => {
+        selected.value = selected.value.filter((x) => x !== v)
+    }
+
+    const isSelected = (v: Item["value"]) => selected.value.includes(v)
 
     let collection = $derived(
         createListCollection({
@@ -65,14 +62,6 @@
     )
 
     let isOpen = $state(false)
-
-    const handleDeselect = (value: Item["value"]) => {
-        values = values.filter((v) => v !== value)
-    }
-
-    const isSelected = (value: Item["value"]) => {
-        return values.some((v) => v === value)
-    }
 
     const selectedItems = $derived(
         selected.value.flatMap(
@@ -107,16 +96,16 @@
             {@render SelectOptions()}
         </div>
 
-        {#if multiple && values.length}
+        {#if multiple && selected.value.length}
             {@render SelectedItems()}
         {/if}
 
         {#if error}
-            <Description type="error">{error}</Description>
+            <Description variant="error">{error}</Description>
         {/if}
     </div>
 
-    <Select.HiddenSelect />
+    <Select.HiddenSelect {...rest} {value} />
 </Select.Root>
 
 {#snippet Trigger()}

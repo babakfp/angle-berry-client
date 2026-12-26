@@ -4,16 +4,20 @@
 
     let {
         src,
-        checked,
-        group = $bindable(),
+        checked = $bindable(false),
+        group = $bindable([]),
         value,
         name = undefined,
+        ...rest
     }: {
         src: string
-        checked: boolean
-        group: string[]
+        checked?: boolean
+        group?: string[]
         value: string
         name?: string
+        type?: "checkbox"
+        "aria-invalid"?: boolean | "false" | "true"
+        defaultChecked?: boolean
     } = $props()
 </script>
 
@@ -21,9 +25,10 @@
     <Video {src} />
     <Checkbox
         class={["btn", checked ? "btn-brand!" : "btn-gray-outline"]}
-        {checked}
+        bind:checked
         bind:group
         {value}
         {name}
+        {...rest}
     />
 </div>

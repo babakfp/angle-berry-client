@@ -1,70 +1,79 @@
 <script lang="ts">
     import { Collapsible } from "@ark-ui/svelte/collapsible"
     import IconCaretDownBold from "phosphor-icons-svelte/IconCaretDownBold.svelte"
-    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
-    import { valibot } from "sveltekit-superforms/adapters"
-    import { superForm } from "sveltekit-superforms/client"
-    import Form from "#/components/form/Form.svelte"
+    import { snapshot } from "$app/navigation"
+    import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
+    import IssuesList from "#/components/form/IssuesList.svelte"
     import PasswordField from "#/components/form/PasswordField.svelte"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import UsernameField from "#/components/form/UsernameField.svelte"
     import { LoginSchema } from "#/schemas/auth.ts"
-    import Wrapper from "../(lib)/Wrapper.svelte"
+    import AuthContentWrapper from "../(lib)/AuthContentWrapper.svelte"
+    import { login } from "./data.remote.ts"
 
-    let { data, form } = $props()
+    snapshot({
+        capture: () => login.fields.value(),
+        restore: (value) => {
+            login.fields.set(value)
+            login.fields._password.set("")
+        },
+    })
 
-    const {
-        form: formData,
-        capture,
-        restore,
-        errors,
-        constraints,
-        validateForm,
-    } = superForm(
-        untrack(() => data.form),
-        { validators: valibot(LoginSchema) },
-    )
-
-    export const snapshot = { capture, restore }
+    let isLoggingIn = $state(false)
+    const messages = $derived.by(() => {
+        const allIssues = login.fields.allIssues()
+        return allIssues?.filter((issue) => !issue.path.length)
+    })
 </script>
 
 <svelte:head>
     <title>Login</title>
 </svelte:head>
 
-<Wrapper
+<AuthContentWrapper
     title="Login"
     description="Welcome back! Please enter your details."
     footerText="Don't have an account?"
     footerLinkText="Register here"
     footerLinkHref="/register"
 >
-    <Form
-        message={form?.message}
-        submitButtonText="Login"
-        {errors}
-        {validateForm}
-        onRedirect={() => {
-            toast.success("Logged in successfully!")
-        }}
+    <SimpleForm
+        class={[
+            "grid gap-4",
+            { "pointer-events-none cursor-not-allowed": isLoggingIn },
+        ]}
+        {...login.preflight(LoginSchema).enhance(async (form) => {
+            isLoggingIn = true
+            try {
+                if (await form.submit()) {
+                    toast.success("Logged in successfully!")
+                } else {
+                    toast.error("Something went wrong!")
+                }
+            } catch {
+                toast.error("Oh no! Something went wrong!")
+            }
+            isLoggingIn = false
+        })}
     >
         {@render LoginWithoutRegistering()}
 
         <UsernameField
-            bind:value={$formData.username}
-            error={$errors?.username?.[0]
-                ?? form?.pb?.username?.message
-                ?? form?.pb?.identity?.message}
-            {...$constraints.username}
+            {...login.fields.username.as("text")}
+            error={login.fields.username.issues()?.[0]?.message}
         />
         <PasswordField
-            bind:value={$formData.password}
+            {...login.fields._password.as("password")}
             autocomplete="current-password"
-            error={$errors?.password?.[0] ?? form?.pb?.password?.message}
-            {...$constraints.password}
+            error={login.fields._password.issues()?.[0]?.message}
         />
-    </Form>
-</Wrapper>
+        <FormSubmitButton isLoading={isLoggingIn}>
+            {isLoggingIn ? "Logging in" : "Login"}
+        </FormSubmitButton>
+        <IssuesList issues={messages} />
+    </SimpleForm>
+</AuthContentWrapper>
 
 {#snippet LoginWithoutRegistering()}
     <Collapsible.Root>

@@ -2,8 +2,10 @@
     import { PUBLIC_PB_URL } from "$app/env/public"
     import * as TiersTable from "#/components/TiersTable/index.ts"
     import Video from "#/components/Video.svelte"
+    import { getTierPageData } from "./data.remote.ts"
 
-    let { data } = $props()
+    let { params } = $props()
+    const data = $derived(await getTierPageData(params.id))
 </script>
 
 <svelte:head>

@@ -4,11 +4,11 @@
 
     let {
         class: class_,
-        type,
+        variant,
         children,
     }: {
         class?: ClassValue
-        type: "error" | "success"
+        variant: "error" | "success"
         children: Snippet
     } = $props()
 </script>
@@ -18,8 +18,8 @@
         class_,
         "text-xs",
         {
-            "text-red-400": type === "error",
-            "text-green-400": type === "success",
+            "text-red-400": variant === "error",
+            "text-green-400": variant === "success",
         },
     ]}
 >

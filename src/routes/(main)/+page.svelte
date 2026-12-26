@@ -1,7 +1,8 @@
 <script lang="ts">
     import * as TiersTable from "#/components/TiersTable/index.ts"
+    import { getMainLayoutData } from "./data.remote.ts"
 
-    let { data } = $props()
+    const data = $derived(await getMainLayoutData())
 </script>
 
 <svelte:head>

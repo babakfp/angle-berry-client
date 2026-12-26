@@ -1,60 +1,43 @@
 <script lang="ts">
-    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
     import { fade } from "svelte/transition"
-    import { valibot } from "sveltekit-superforms/adapters"
-    import { superForm } from "sveltekit-superforms/client"
     import { PUBLIC_PB_URL } from "$app/env/public"
     import Dialog from "#/components/Dialog.svelte"
-    import Form from "#/components/form/Form.svelte"
+    import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import Input from "#/components/form/Input.svelte"
+    import IssuesList from "#/components/form/IssuesList.svelte"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import Select from "#/components/Select.svelte"
-    import { DeleteSingleTierSchema, TierSchema } from "#/schemas/tiers.ts"
+    import {
+        DeleteSingleTierSchema,
+        UpdateTierSchema,
+    } from "#/schemas/tiers.ts"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
     import { TIERS_RECORD_VISIBILITY_OPTIONS } from "#/utilities/pb/index.ts"
     import VideoGalleryItem from "../VideoGalleryItem.svelte"
+    import { deleteTier, getTierEditData, updateTier } from "./data.remote.ts"
 
-    let { data, form } = $props()
+    let { params } = $props()
+    const data = $derived(await getTierEditData(params.id))
 
-    const {
-        form: updateFormData,
-        errors: updateFormErrors,
-        constraints: updateFormConstraints,
-        validateForm: updateFormValidate,
-    } = superForm(
-        untrack(() => data.formUpdate),
-        { validators: valibot(TierSchema) },
-    )
-
-    if (!$updateFormData.name)
-        $updateFormData.name = untrack(() => data.tier.name)
-    if (!$updateFormData.price)
-        $updateFormData.price = untrack(() => data.tier.price)
-    if (!$updateFormData.invites)
-        $updateFormData.invites = untrack(() => data.tier.invites)
-    if (!$updateFormData.videos.length)
-        $updateFormData.videos = untrack(() => data.tier.videos)
-
-    let selectedVideos = $derived(
-        data.videos.filter((v) => $updateFormData.videos.includes(v.id)),
+    const selectedVideos = $derived(
+        data.videos.filter((video) => data.tier.videos.includes(video.id)),
     )
     const visibilityOptions = Object.values(
         TIERS_RECORD_VISIBILITY_OPTIONS,
     ).map((value) => ({ value, label: capitalizeFirstLetter(value) }))
 
-    let selectedVisibility = $state(TIERS_RECORD_VISIBILITY_OPTIONS.private)
-
-    $effect(() => {
-        $updateFormData.visibility = selectedVisibility
-    })
-
     let isGalleryPopupOpen = $state(false)
-
-    const { errors: deleteFormErrors, validateForm: deleteFormValidate } =
-        superForm(
-            untrack(() => data.formDelete),
-            { validators: valibot(DeleteSingleTierSchema) },
-        )
+    let isUpdating = $state(false)
+    let isDeleting = $state(false)
+    const updateMessages = $derived.by(() => {
+        const allIssues = updateTier.fields.allIssues()
+        return allIssues?.filter((issue) => !issue.path.length)
+    })
+    const deleteMessages = $derived.by(() => {
+        const allIssues = deleteTier.fields.allIssues()
+        return allIssues?.filter((issue) => !issue.path.length)
+    })
 </script>
 
 <svelte:head>
@@ -62,63 +45,67 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-sm">
-    <Form
-        action="?/update"
-        message={form?.formUpdate?.message}
-        submitButtonText="Update"
-        errors={updateFormErrors}
-        validateForm={updateFormValidate}
-        onRedirect={() => {
-            toast.success("Updated successfully!")
-        }}
+    <SimpleForm
+        class={[
+            "grid gap-4",
+            { "pointer-events-none cursor-not-allowed": isUpdating },
+        ]}
+        {...updateTier.preflight(UpdateTierSchema).enhance(async (form) => {
+            isUpdating = true
+            try {
+                if (await form.submit()) {
+                    toast.success("Updated successfully!")
+                } else {
+                    toast.error("Something went wrong!")
+                }
+            } catch {
+                toast.error("Oh no! Something went wrong!")
+            }
+            isUpdating = false
+        })}
     >
+        <input {...updateTier.fields.tierId.as("hidden", data.tier.id)} />
         <Input
+            {...updateTier.fields.name.as("text", data.tier.name)}
             type="text"
             label="Name"
-            name="name"
-            bind:value={$updateFormData.name}
             placeholder={data.tier.name}
-            error={$updateFormErrors?.name?.[0] ?? form?.pb?.name?.message}
-            {...$updateFormConstraints.name}
+            error={updateTier.fields.name.issues()?.[0]?.message}
         />
         <Input
+            {...updateTier.fields.price.as("number", data.tier.price)}
             type="number"
             label="Price"
-            name="price"
-            bind:value={$updateFormData.price}
             placeholder={`${data.tier.price}`}
-            error={$updateFormErrors?.price?.[0] ?? form?.pb?.price?.message}
-            {...$updateFormConstraints.price}
+            error={updateTier.fields.price.issues()?.[0]?.message}
         />
         <Input
+            {...updateTier.fields.invites.as("number", data.tier.invites)}
             type="number"
             label="Invites"
-            name="invites"
-            bind:value={$updateFormData.invites}
             placeholder={`${data.tier.invites}`}
-            error={$updateFormErrors?.invites?.[0]
-                ?? form?.pb?.invites?.message}
-            {...$updateFormConstraints.invites}
+            error={updateTier.fields.invites.issues()?.[0]?.message}
         />
         <Select
+            {...updateTier.fields.visibility.as("select", data.tier.visibility)}
             label="Visibility"
             placeholder="Select visibility"
             items={visibilityOptions}
-            bind:value={selectedVisibility}
-            error={$updateFormErrors?.visibility?.[0]
-                ?? form?.pb?.visibility?.message}
-            {...$updateFormConstraints.visibility}
-            name="visibility"
+            error={updateTier.fields.visibility.issues()?.[0]?.message}
         />
         <ul class="grid gap-4 rounded bg-gray-700 p-2">
             {#each selectedVideos as video (video.id)}
                 <li transition:fade>
                     <VideoGalleryItem
+                        {...updateTier.fields.videos.as(
+                            "checkbox",
+                            video.id,
+                            data.tier.videos.includes(video.id),
+                        )}
                         src="{PUBLIC_PB_URL}/api/files/{video.collectionName}/{video.id}/{video.file}"
-                        checked={$updateFormData.videos.includes(video.id)}
-                        bind:group={$updateFormData.videos}
+                        checked={data.tier.videos.includes(video.id)}
+                        bind:group={data.tier.videos}
                         value={video.id}
-                        name="videos"
                     />
                 </li>
             {/each}
@@ -130,23 +117,41 @@
                 Videos gallery
             </button>
         </ul>
-    </Form>
+        <FormSubmitButton isLoading={isUpdating}>
+            {isUpdating ? "Updating" : "Update"}
+        </FormSubmitButton>
+        <IssuesList issues={updateMessages} />
+    </SimpleForm>
 
     <hr class="my-4 border-gray-700" />
 
-    <Form
-        action="?/delete"
-        message={form?.formDelete?.message}
-        submitButtonText="Delete"
-        submitButtonClass="btn-danger"
-        errors={deleteFormErrors}
-        validateForm={deleteFormValidate}
-        onRedirect={() => {
-            toast.success("Deleted successfully!")
-        }}
+    <SimpleForm
+        class={[
+            "grid gap-4",
+            { "pointer-events-none cursor-not-allowed": isDeleting },
+        ]}
+        {...deleteTier
+            .preflight(DeleteSingleTierSchema)
+            .enhance(async (form) => {
+                isDeleting = true
+                try {
+                    if (await form.submit()) {
+                        toast.success("Deleted successfully!")
+                    } else {
+                        toast.error("Something went wrong!")
+                    }
+                } catch {
+                    toast.error("Oh no! Something went wrong!")
+                }
+                isDeleting = false
+            })}
     >
-        <input type="hidden" name="tierId" value={data.tier.id} />
-    </Form>
+        <input {...deleteTier.fields.tierId.as("hidden", data.tier.id)} />
+        <FormSubmitButton class="btn-danger" isLoading={isDeleting}>
+            {isDeleting ? "Deleting" : "Delete"}
+        </FormSubmitButton>
+        <IssuesList issues={deleteMessages} />
+    </SimpleForm>
 </div>
 
 <Dialog
@@ -159,8 +164,8 @@
             <li>
                 <VideoGalleryItem
                     src="{PUBLIC_PB_URL}/api/files/{video.collectionName}/{video.id}/{video.file}"
-                    checked={$updateFormData.videos.includes(video.id)}
-                    bind:group={$updateFormData.videos}
+                    checked={data.tier.videos.includes(video.id)}
+                    bind:group={data.tier.videos}
                     value={video.id}
                 />
             </li>

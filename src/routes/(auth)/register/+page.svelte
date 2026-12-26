@@ -1,60 +1,81 @@
 <script lang="ts">
-    import { untrack } from "svelte"
     import toast from "svelte-hot-french-toast"
-    import { valibot } from "sveltekit-superforms/adapters"
-    import { superForm } from "sveltekit-superforms/client"
-    import Form from "#/components/form/Form.svelte"
+    import { snapshot } from "$app/navigation"
+    import { page } from "$app/state"
+    import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
+    import IssuesList from "#/components/form/IssuesList.svelte"
     import PasswordField from "#/components/form/PasswordField.svelte"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import UsernameField from "#/components/form/UsernameField.svelte"
     import { RegisterSchema } from "#/schemas/auth.ts"
-    import Wrapper from "../(lib)/Wrapper.svelte"
+    import AuthContentWrapper from "../(lib)/AuthContentWrapper.svelte"
+    import { register } from "./data.remote.ts"
 
-    let { data, form } = $props()
+    snapshot({
+        capture: () => register.fields.value(),
+        restore: (value) => {
+            register.fields.set(value)
+            register.fields._password.set("")
+        },
+    })
 
-    const {
-        form: formData,
-        capture,
-        restore,
-        errors,
-        constraints,
-        validateForm,
-    } = superForm(
-        untrack(() => data.form),
-        { validators: valibot(RegisterSchema) },
-    )
-    export const snapshot = { capture, restore }
+    let isRegistering = $state(false)
+    const messages = $derived.by(() => {
+        const allIssues = register.fields.allIssues()
+        return allIssues?.filter((issue) => !issue.path.length)
+    })
 </script>
 
 <svelte:head>
     <title>Register</title>
 </svelte:head>
 
-<Wrapper
+<AuthContentWrapper
     title="Register"
     description="Welcome, please enter your details."
     footerText="Already have an account?"
     footerLinkText="Login here"
     footerLinkHref="/login"
 >
-    <Form
-        message={form?.message}
-        submitButtonText="Register"
-        {errors}
-        {validateForm}
-        onRedirect={() => {
-            toast.success("Registered successfully!")
-        }}
+    <SimpleForm
+        class={[
+            "grid gap-4",
+            { "pointer-events-none cursor-not-allowed": isRegistering },
+        ]}
+        {...register.preflight(RegisterSchema).enhance(async (form) => {
+            isRegistering = true
+            try {
+                if (await form.submit()) {
+                    form.element.reset()
+
+                    toast.success("Registered successfully!")
+                } else {
+                    toast.error("Something went wrong!")
+                }
+            } catch {
+                toast.error("Oh no! Something went wrong!")
+            }
+            isRegistering = false
+        })}
     >
         <UsernameField
-            bind:value={$formData.username}
-            error={$errors?.username?.[0] ?? form?.pb?.username?.message}
-            {...$constraints.username}
+            {...register.fields.username.as("text")}
+            error={register.fields.username.issues()?.[0]?.message}
         />
         <PasswordField
-            bind:value={$formData.password}
+            {...register.fields._password.as("password")}
             autocomplete="new-password"
-            error={$errors?.password?.[0] ?? form?.pb?.password?.message}
-            {...$constraints.password}
+            error={register.fields._password.issues()?.[0]?.message}
         />
-    </Form>
-</Wrapper>
+        <input
+            {...register.fields.inviterId.as(
+                "hidden",
+                page.url.searchParams.get("id") ?? "",
+            )}
+        />
+        <FormSubmitButton isLoading={isRegistering}>
+            {isRegistering ? "Registering" : "Register"}
+        </FormSubmitButton>
+        <IssuesList issues={messages} />
+    </SimpleForm>
+</AuthContentWrapper>

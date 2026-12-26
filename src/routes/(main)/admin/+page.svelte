@@ -1,4 +1,8 @@
 <script lang="ts">
+    import { ensureLoggedInAdmin } from "./data.remote.ts"
+
+    const authorization = $derived(await ensureLoggedInAdmin())
+
     const collections = [
         { name: "Tiers", slug: "tiers" },
         { name: "Users", slug: "users" },

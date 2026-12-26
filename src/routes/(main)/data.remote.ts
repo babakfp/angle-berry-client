@@ -1,15 +1,16 @@
 import { redirect } from "@sveltejs/kit"
+import { query } from "$app/server"
+import { getLocals, handlePocketBaseQueryError } from "#/server/pb.ts"
 import {
     ClientResponseError,
-    pbHandleClientResponseError,
     TIERS_RECORD_VISIBILITY_OPTIONS,
     type RealtimeEventsResponse,
     type RealtimeMessagesResponse,
     type TiersResponse,
 } from "#/utilities/pb/index.ts"
-import type { LayoutServerLoad } from "./$types"
 
-export const load: LayoutServerLoad = async ({ locals }) => {
+export const getMainLayoutData = query(async () => {
+    const locals = getLocals()
     if (!locals.loggedInUser) redirect(303, "/login")
 
     try {
@@ -40,10 +41,10 @@ export const load: LayoutServerLoad = async ({ locals }) => {
             events,
             tiers,
         }
-    } catch (e) {
-        if (e instanceof ClientResponseError) {
-            pbHandleClientResponseError(e)
+    } catch (cause) {
+        if (cause instanceof ClientResponseError) {
+            handlePocketBaseQueryError(cause)
         }
-        throw e
+        throw cause
     }
-}
+})

@@ -21,7 +21,7 @@
         {/snippet}
     </Popover.Trigger>
     <Portal>
-        <Popover.Positioner class="z-35">
+        <Popover.Positioner class="z-25">
             <Popover.Content
                 class={[
                     "rounded border border-gray-50/10 bg-gray-700 px-4 py-3 text-xs whitespace-nowrap drop-shadow",

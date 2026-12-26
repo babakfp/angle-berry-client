@@ -2,9 +2,9 @@
     import toast from "svelte-hot-french-toast"
     import { page } from "$app/state"
     import Input from "#/components/form/Input.svelte"
-    import InputTextButton from "#/components/form/InputTextButton.svelte"
+    import { getMainLayoutData } from "../data.remote.ts"
 
-    let { data } = $props()
+    const data = $derived(await getMainLayoutData())
 
     const copyInviteLink = async () => {
         await navigator.clipboard.writeText(
@@ -28,7 +28,13 @@
         readonly
     >
         {#snippet buttons()}
-            <InputTextButton text="Copy" onclick={copyInviteLink} />
+            <button
+                type="button"
+                class="btn btn-gray-light text-2xs h-7"
+                onclick={copyInviteLink}
+            >
+                Copy
+            </button>
         {/snippet}
     </Input>
     <p>

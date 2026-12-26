@@ -5,9 +5,7 @@
         type = "text",
         value = $bindable(""),
         ...rest
-    }: HTMLInputAttributes & {
-        value?: string | number
-    } = $props()
+    }: HTMLInputAttributes = $props()
 
     const bindValue: FormEventHandler<HTMLInputElement> = (e) => {
         if (type === "number" || type === "range") {
@@ -27,6 +25,6 @@
     ]}
     {type}
     bind:value
-    id={rest.name}
+    id={rest.id ?? rest.name}
     oninput={bindValue}
 />

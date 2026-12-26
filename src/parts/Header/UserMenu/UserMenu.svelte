@@ -7,7 +7,9 @@
     import toast from "svelte-hot-french-toast"
     import { beforeNavigate } from "$app/navigation"
     import { page } from "$app/state"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import type { TiersResponse, UsersResponse } from "#/utilities/pb/index.ts"
+    import { loginAs, logout } from "./data.remote.ts"
     import Tier from "./Tier.svelte"
 
     let {
@@ -112,7 +114,7 @@
                         </ol>
                     {/if}
 
-                    <form action="/login-as" method="post">
+                    <SimpleForm {...loginAs}>
                         <button
                             type="submit"
                             class="outline-inset flex w-full items-center justify-between border-t border-gray-50/5 p-4 text-left duration-150 hover:text-gray-50"
@@ -128,16 +130,16 @@
                                 <IconCrownSimpleRegular class="text-2xl" />
                             {/if}
                         </button>
-                    </form>
+                    </SimpleForm>
 
-                    <form action="/logout" method="post">
+                    <SimpleForm {...logout}>
                         <button
                             type="submit"
                             class="outline-inset w-full rounded-b border-t border-gray-50/5 p-4 text-left duration-150 hover:text-gray-50"
                         >
                             Logout
                         </button>
-                    </form>
+                    </SimpleForm>
                 </div>
 
                 {@render ScrollShadow({ position: "bottom" })}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import IconUploadSimpleRegular from "phosphor-icons-svelte/IconUploadSimpleRegular.svelte"
-    import type { DragEventHandler } from "svelte/elements"
+    import type { DragEventHandler, HTMLInputAttributes } from "svelte/elements"
     import Description from "#/components/form/Description.svelte"
     import { formatBytes } from "#/utilities/formatBytes.ts"
 
@@ -11,6 +11,7 @@
         error,
         files = $bindable(),
         ondragover,
+        ...rest
     }: {
         name: string
         accept: string
@@ -18,7 +19,7 @@
         error?: string
         files?: FileList
         ondragover?: DragEventHandler<HTMLLabelElement>
-    } = $props()
+    } & HTMLInputAttributes = $props()
 </script>
 
 <div>
@@ -49,7 +50,7 @@
             {accept.split(",").join(", ")}
         </p>
 
-        {#if files}
+        {#if files?.length}
             <ul class="mt-2 space-y-2 text-left text-xs break-all text-gray-50">
                 {#each files as file}
                     <li>
@@ -57,20 +58,21 @@
                     </li>
                 {/each}
             </ul>
-        {/if}
 
-        <input
-            class="hidden"
-            id={name}
-            {name}
-            type="file"
-            {accept}
-            {multiple}
-            bind:files
-        />
+            <input
+                class="hidden"
+                id={rest.id ?? name}
+                {name}
+                type="file"
+                {accept}
+                {multiple}
+                bind:files
+                {...rest}
+            />
+        {/if}
     </label>
 
     {#if error}
-        <Description class="mt-1" type="error">{error}</Description>
+        <Description variant="error" class="mt-1">{error}</Description>
     {/if}
 </div>

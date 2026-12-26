@@ -1,5 +1,9 @@
 <script lang="ts">
-    import type { ClassValue } from "svelte/elements"
+    import type {
+        ClassValue,
+        HTMLInputAttributes,
+        HTMLLabelAttributes,
+    } from "svelte/elements"
 
     let {
         for: for_,
@@ -7,9 +11,9 @@
         required,
         class: class_,
     }: {
-        for?: string
+        for?: HTMLLabelAttributes["for"]
         label: string
-        required?: boolean
+        required?: HTMLInputAttributes["required"]
         class?: ClassValue
     } = $props()
 </script>

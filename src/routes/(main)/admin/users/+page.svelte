@@ -7,8 +7,9 @@
         Thead,
         Tr,
     } from "#/components/table/index.ts"
+    import { getAdminUsers } from "./data.remote.ts"
 
-    let { data } = $props()
+    const data = $derived(await getAdminUsers())
 </script>
 
 <svelte:head>

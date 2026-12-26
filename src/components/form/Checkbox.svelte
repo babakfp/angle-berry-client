@@ -1,7 +1,11 @@
 <script lang="ts">
     import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
     import IconSquareRegular from "phosphor-icons-svelte/IconSquareRegular.svelte"
-    import type { ChangeEventHandler, ClassValue } from "svelte/elements"
+    import type {
+        ChangeEventHandler,
+        ClassValue,
+        HTMLInputAttributes,
+    } from "svelte/elements"
     import Description from "./Description.svelte"
 
     let {
@@ -16,7 +20,7 @@
         error,
         onchange,
         ...rest
-    }: {
+    }: HTMLInputAttributes & {
         class?: ClassValue
         checked?: boolean
         value?: string
@@ -27,7 +31,6 @@
         label?: string
         error?: string
         onchange?: ChangeEventHandler<HTMLInputElement>
-        [key: string]: any
     } = $props()
 
     const handleGroup = (checked: boolean) => {
@@ -37,7 +40,7 @@
             }
         } else {
             if (group.includes(value)) {
-                group = group.filter((item) => item !== value)
+                group = group.filter((item: string) => item !== value)
             }
         }
     }
@@ -83,6 +86,6 @@
     </label>
 
     {#if error}
-        <Description class="mt-1" type="error">{error}</Description>
+        <Description variant="error" class="mt-1">{error}</Description>
     {/if}
 </div>

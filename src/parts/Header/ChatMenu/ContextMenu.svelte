@@ -8,8 +8,11 @@
     import IconPencilSimpleRegular from "phosphor-icons-svelte/IconPencilSimpleRegular.svelte"
     import IconTrashSimpleRegular from "phosphor-icons-svelte/IconTrashSimpleRegular.svelte"
     import type { Snippet } from "svelte"
-    import { messages } from "#/states/messages.svelte.ts"
-    import type { UsersResponse } from "#/utilities/pb/index.ts"
+    import type {
+        ListResult,
+        RealtimeMessagesResponse,
+        UsersResponse,
+    } from "#/utilities/pb/index.ts"
     import {
         contextMenuTargetMessage,
         isContextMenuOpen,
@@ -24,9 +27,11 @@
 
     let {
         loggedInUser,
+        messages,
         children,
     }: {
         loggedInUser: UsersResponse
+        messages: ListResult<RealtimeMessagesResponse> | undefined
         children?: Snippet
     } = $props()
 
@@ -35,7 +40,7 @@
     let shouldFocusInput = false
 
     const target = $derived(
-        messages._?.items.find((msg) => msg.id === triggerValue),
+        messages?.items.find((msg) => msg.id === triggerValue),
     )
     const hasSelection = $derived(selectedMessageIds._.length > 0)
     const isTargetSelected = $derived(
@@ -70,7 +75,7 @@
     const copyMessage = async () => {
         let text = target?.content ?? ""
         if (hasSelection) {
-            text = (messages._?.items ?? [])
+            text = (messages?.items ?? [])
                 .filter((msg) => selectedMessageIds._.includes(msg.id))
                 .sort(
                     (a, b) =>
@@ -135,7 +140,7 @@
     {@render children?.()}
 
     <Portal>
-        <Menu.Positioner class="z-40">
+        <Menu.Positioner class="z-30">
             <Menu.Content
                 class="max-h-56 max-w-48 min-w-36 overflow-y-auto overscroll-y-contain rounded bg-gray-600 p-1 text-xs shadow outline-hidden"
             >

@@ -5,7 +5,6 @@
     import NotificationBlob from "#/components/NotificationBlob.svelte"
     import Popover from "#/components/Popover.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
-    import { events, unseenEventsLength } from "#/states/events.svelte.ts"
     import type {
         ListResult,
         RealtimeEventsResponse,
@@ -15,8 +14,12 @@
 
     let {
         loggedInUser,
+        events,
+        unseenEventsLength,
     }: {
         loggedInUser: UsersResponse
+        events: ListResult<RealtimeEventsResponse> | undefined
+        unseenEventsLength: number
     } = $props()
 
     let ref = $state<HTMLDivElement>()
@@ -26,8 +29,8 @@
     title="Events"
     classContent="grid-rows-[auto_1fr] sm:grid-rows-[1fr]"
     onOpenChange={(details) => {
-        if (details.open && unseenEventsLength._) {
-            unseenEventsLength._ = 0
+        if (details.open && unseenEventsLength) {
+            unseenEventsLength = 0
         }
     }}
 >
@@ -37,18 +40,18 @@
             title="Notifications"
         >
             <IconBellSimpleRegular />
-            {#if unseenEventsLength._}
+            {#if unseenEventsLength}
                 <NotificationBlob>
-                    {unseenEventsLength._}
+                    {unseenEventsLength}
                 </NotificationBlob>
             {/if}
         </Dialog.Trigger>
     {/snippet}
 
     <div bind:this={ref}>
-        {#if events._ && events._.items.length}
+        {#if events && events.items.length}
             <ol class="overflow-y-auto overscroll-y-contain sm:text-sm">
-                {#each events._.items as event (event.id)}
+                {#each events.items as event (event.id)}
                     {@render Event({ event })}
                 {/each}
                 <p class="p-4 text-center text-xs text-gray-500">

@@ -12,7 +12,13 @@ export default defineConfig({
         sveltekit({
             adapter: adapter(),
             preprocess: vitePreprocess(),
+            experimental: {
+                remoteFunctions: true,
+            },
             compilerOptions: {
+                experimental: {
+                    async: true,
+                },
                 discloseVersion: false,
                 warningFilter: (warning) => {
                     return (

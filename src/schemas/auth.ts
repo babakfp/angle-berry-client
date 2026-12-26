@@ -1,6 +1,7 @@
 import * as v from "valibot"
 
 export const RegisterSchema = v.object({
+    inviterId: v.optional(v.string()),
     username: v.optional(
         v.pipe(
             v.string(),
@@ -11,7 +12,7 @@ export const RegisterSchema = v.object({
         ),
         "",
     ),
-    password: v.optional(
+    _password: v.optional(
         v.pipe(v.string(), v.minLength(8), v.maxLength(32)),
         "",
     ),
@@ -19,7 +20,7 @@ export const RegisterSchema = v.object({
 
 export const LoginSchema = v.object({
     ...RegisterSchema.entries,
-    password: v.optional(
+    _password: v.optional(
         v.pipe(v.string(), v.nonEmpty(), v.maxLength(256)),
         "",
     ),

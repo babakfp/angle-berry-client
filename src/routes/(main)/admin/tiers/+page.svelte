@@ -1,7 +1,8 @@
 <script lang="ts">
     import toast from "svelte-hot-french-toast"
     import type { ChangeEventHandler } from "svelte/elements"
-    import FormBase from "#/components/form/FormBase.svelte"
+    import IssuesList from "#/components/form/IssuesList.svelte"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import {
         FloatingActions,
         Table,
@@ -13,15 +14,11 @@
         Thead,
         Tr,
     } from "#/components/table/index.ts"
+    import { DeleteMultipleTiersSchema } from "#/schemas/tiers.ts"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
+    import { deleteTiers, getAdminTiers } from "./data.remote.ts"
 
-    let { data, form } = $props()
-
-    $effect(() => {
-        if (form?.message) {
-            toast.error(form.message)
-        }
-    })
+    const data = $derived(await getAdminTiers())
 
     let selectedTierIds: string[] = $state([])
 
@@ -32,8 +29,6 @@
             selectedTierIds = []
         }
     }
-
-    $inspect(selectedTierIds)
 </script>
 
 <svelte:head>
@@ -102,18 +97,34 @@
     </Tbody>
 </Table>
 
-<FormBase
-    action="?/delete"
-    onSuccess={() => {
-        selectedTierIds = []
-        toast.success("Deleted successfully!")
-    }}
+<IssuesList class="mt-4" issues={deleteTiers.fields.allIssues()} />
+
+<SimpleForm
+    {...deleteTiers
+        .preflight(DeleteMultipleTiersSchema)
+        .enhance(async (form) => {
+            try {
+                if (await form.submit()) {
+                    form.element.reset()
+
+                    selectedTierIds = []
+                    toast.success("Deleted successfully!")
+                } else {
+                    toast.error("Something went wrong!")
+                }
+            } catch {
+                toast.error("Oh no! Something went wrong!")
+            }
+        })}
 >
     <FloatingActions
         selectionCount={selectedTierIds.length}
         onClearSelection={() => (selectedTierIds = [])}
     />
     {#each selectedTierIds as id}
-        <input type="hidden" name="tierIds" value={id} checked />
+        <input
+            {...deleteTiers.fields.tierIds.as("checkbox", id, true)}
+            class="hidden"
+        />
     {/each}
-</FormBase>
+</SimpleForm>

@@ -22,3 +22,8 @@ export const DeleteSingleTierSchema = v.object({
 export const DeleteMultipleTiersSchema = v.object({
     tierIds: v.optional(v.array(v.string()), []),
 })
+
+export const UpdateTierSchema = v.object({
+    ...TierSchema.entries,
+    tierId: v.string(),
+})

@@ -1,28 +1,35 @@
 <script lang="ts">
-    import { onDestroy, onMount, untrack, type Snippet } from "svelte"
+    import { onDestroy, onMount, type Snippet } from "svelte"
     import AnimatePageNavigation from "#/components/AnimatePageNavigation.svelte"
     import Header from "#/parts/Header/Header.svelte"
-    import { events, unseenEventsLength } from "#/states/events.svelte.ts"
-    import { messages, unreadMessagesLength } from "#/states/messages.svelte.ts"
     import { pb } from "#/states/pb.svelte.ts"
     import {
         ClientResponseError,
         pbHandleClientResponseError,
+        type ListResult,
         type MessagesResponse,
+        type RealtimeEventsResponse,
+        type RealtimeMessagesResponse,
         type TiersResponse,
         type UsersResponse,
     } from "#/utilities/pb/index.ts"
+    import { getMainLayoutData } from "./data.remote.ts"
 
     let {
-        data = $bindable(),
         children,
     }: {
-        data: any
         children: Snippet
     } = $props()
 
-    events._ = untrack(() => data.events)
-    messages._ = untrack(() => data.messages)
+    const data = $derived(await getMainLayoutData())
+
+    let events = $state<ListResult<RealtimeEventsResponse> | undefined>()
+    let unseenEventsLength = $state(0)
+    let messages = $state<ListResult<RealtimeMessagesResponse> | undefined>()
+    let unreadMessagesLength = $state(0)
+
+    events = data.events
+    messages = data.messages
 
     onMount(async () => {
         try {
@@ -31,25 +38,23 @@
                     "*",
                     async (e) => {
                         if (e.action === "update") {
-                            if (messages._) {
-                                messages._.items = messages._.items.map(
-                                    (msg) => {
-                                        if (msg.id === e.record.id) {
-                                            msg.content = e.record.content
-                                            msg.updated = e.record.updated
-                                        }
-                                        if (
-                                            msg.expand?.repliedTo?.id
-                                            === e.record.id
-                                        ) {
-                                            msg.expand.repliedTo.content =
-                                                e.record.content
-                                            msg.expand.repliedTo.updated =
-                                                e.record.updated
-                                        }
-                                        return msg
-                                    },
-                                )
+                            if (messages) {
+                                messages.items = messages.items.map((msg) => {
+                                    if (msg.id === e.record.id) {
+                                        msg.content = e.record.content
+                                        msg.updated = e.record.updated
+                                    }
+                                    if (
+                                        msg.expand?.repliedTo?.id
+                                        === e.record.id
+                                    ) {
+                                        msg.expand.repliedTo.content =
+                                            e.record.content
+                                        msg.expand.repliedTo.updated =
+                                            e.record.updated
+                                    }
+                                    return msg
+                                })
                             }
                         } else if (e.action === "create") {
                             const userRecord = await pb._.collection(
@@ -68,8 +73,8 @@
                                 })
                             }
 
-                            if (messages._) {
-                                messages._.items = [
+                            if (messages) {
+                                messages.items = [
                                     {
                                         ...e.record,
                                         expand: {
@@ -77,21 +82,21 @@
                                             repliedTo: repliedToRecord,
                                         },
                                     },
-                                    ...messages._.items,
+                                    ...messages.items,
                                 ]
                             }
 
                             if (e.record.user !== data.loggedInUser.id) {
-                                unreadMessagesLength._ += 1
+                                unreadMessagesLength += 1
                             }
                         } else if (e.action === "delete") {
-                            if (messages._) {
-                                messages._.items = messages._.items.filter(
+                            if (messages) {
+                                messages.items = messages.items.filter(
                                     (m) => m.id !== e.record.id,
                                 )
                             }
                             if (e.record.user !== data.loggedInUser.id) {
-                                unreadMessagesLength._ -= 1
+                                unreadMessagesLength -= 1
                             }
                         }
                     },
@@ -129,10 +134,10 @@
                                     inviter: inviterRecord,
                                 },
                             }
-                            if (events._) {
-                                events._.items = [newEvent, ...events._.items]
+                            if (events) {
+                                events.items = [newEvent, ...events.items]
                             }
-                            unseenEventsLength._ += 1
+                            unseenEventsLength += 1
 
                             if (
                                 newEvent.expand?.inviter?.id
@@ -144,12 +149,12 @@
                                 ]
                             }
                         } else if (e.action === "delete") {
-                            if (events._) {
-                                events._.items = events._.items.filter(
+                            if (events) {
+                                events.items = events.items.filter(
                                     (m) => m.id !== e.record.id,
                                 )
                             }
-                            unseenEventsLength._ -= 1
+                            unseenEventsLength -= 1
                         }
                     },
                     { requestKey: "events-subscribe" },
@@ -171,7 +176,14 @@
     })
 </script>
 
-<Header loggedInUser={data.loggedInUser} tiers={data.tiers} />
+<Header
+    loggedInUser={data.loggedInUser}
+    tiers={data.tiers}
+    {events}
+    {unseenEventsLength}
+    {messages}
+    {unreadMessagesLength}
+/>
 
 <AnimatePageNavigation
     class="min-h-dvh-minus-header container grid content-start items-start pt-12 pb-24"

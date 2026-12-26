@@ -1,8 +1,11 @@
 <script lang="ts">
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
     import Dialog from "#/components/Dialog.svelte"
-    import { messages } from "#/states/messages.svelte.ts"
     import { pb } from "#/states/pb.svelte.ts"
+    import type {
+        ListResult,
+        RealtimeMessagesResponse,
+    } from "#/utilities/pb/index.ts"
     import {
         contextMenuTargetMessage,
         isReplying,
@@ -10,6 +13,12 @@
         messageIdToEdit,
         selectedMessageIds,
     } from "./chatStates.svelte"
+
+    let {
+        messages,
+    }: {
+        messages: ListResult<RealtimeMessagesResponse> | undefined
+    } = $props()
 
     let isDeletingMessage = $state(false)
     let isDeletePopupOpen = $state(false)
@@ -39,8 +48,8 @@
                 isReplying._ = false
 
                 // Remove other messages reply preview to that deleted message
-                if (messages._) {
-                    messages._.items = messages._.items.map((msg) => {
+                if (messages) {
+                    messages.items = messages.items.map((msg) => {
                         if (
                             msg.repliedTo
                             && msg.repliedTo === contextMenuTargetMessage._?.id

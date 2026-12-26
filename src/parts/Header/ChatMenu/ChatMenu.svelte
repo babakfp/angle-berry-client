@@ -5,10 +5,9 @@
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
     import { untrack } from "svelte"
-    import { enhance, type SubmitFunction } from "$app/forms"
+    import SimpleForm from "#/components/form/SimpleForm.svelte"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
-    import { messages, unreadMessagesLength } from "#/states/messages.svelte.ts"
     import { pb } from "#/states/pb.svelte.ts"
     import type {
         ListResult,
@@ -23,27 +22,31 @@
         replyTargetMessage,
     } from "./chatStates.svelte"
     import ContextMenu from "./ContextMenu.svelte"
+    import { sendMessage } from "./data.remote.ts"
     import Message from "./Message/Message.svelte"
     import MessageActionPreview from "./MessageActionPreview.svelte"
     import MessageDeleteModal from "./MessageDeleteModal.svelte"
 
     let {
         loggedInUser,
+        messages,
+        unreadMessagesLength,
     }: {
         loggedInUser: UsersResponse
+        messages: ListResult<RealtimeMessagesResponse> | undefined
+        unreadMessagesLength: number
     } = $props()
 
-    let messageInputValue = $state("")
-
+    // TODO: WTF IS THIS!!!
     $effect(() => {
-        messageIdToEdit
         untrack(() => {
-            if (!messages._) return
+            if (!messages) return
 
-            messageInputValue =
-                messages._.items
+            sendMessage.fields.messageContent.set(
+                messages.items
                     .find((msg) => msg.id === messageIdToEdit._)
-                    ?.content.replaceAll("<br>", "\n") || ""
+                    ?.content.replaceAll("<br>", "\n") ?? "",
+            )
         })
     })
 
@@ -54,42 +57,44 @@
     })
 
     let isSendingMessage = $state(false)
-    const submitMessage: SubmitFunction = () => {
+    const submitMessage = sendMessage.enhance(async (form) => {
+        if (sendMessage.fields.messageContent.value() === "") {
+            return
+        }
         isSendingMessage = true
-        messageInputElement._!.focus()
-        return async ({ result, update }) => {
-            isSendingMessage = false
-            if (result.type === "success") {
+        messageInputElement._?.focus()
+        try {
+            if (await form.submit()) {
                 isReplying._ = false
                 messageIdToEdit._ = undefined
+                sendMessage.fields.messageContent.set("")
+                form.element.reset()
             }
-
-            await update({ navigate: false })
+        } finally {
+            isSendingMessage = false
             // it shows that input is focused after sending, but i do't see the caret in it and can't type
             // SvelteKit also clears the page's text selection in a setTimeout just after moving focus. That runs after your focus() call, and it's what removes the caret.
             setTimeout(() => messageInputElement._?.focus())
         }
-    }
+    })
 
     let formElement = $state<HTMLFormElement>()
-    let replyedMessageId = $state<string>()
-
-    $effect(() => {
-        replyedMessageId = isReplying._ ? replyTargetMessage._?.id : undefined
-    })
+    const replyedMessageId = $derived(
+        isReplying._ ? replyTargetMessage._?.id : undefined,
+    )
 
     let isFetchingOlderMessages = $state(false)
     let isSomethingWentWrongWhenFetchingOlderMessages = $state(false)
     let pageNumberFortheNextOlderMessagesToFetch = 2
     const handleScroll = async (e: Event) => {
-        if (!messages._) return
+        if (!messages) return
         isContextMenuOpen._ = false
 
         // Is reached the top of the scrollable?
         // Added + 200 to fetch the data earlier for a better UX
         if (
             !isFetchingOlderMessages
-            && pageNumberFortheNextOlderMessagesToFetch <= messages._.totalPages
+            && pageNumberFortheNextOlderMessagesToFetch <= messages.totalPages
             && Math.abs((e.target as HTMLOListElement).scrollTop) + 200
                 >= (e.target as HTMLOListElement).scrollHeight
                     - (e.target as HTMLOListElement).clientHeight
@@ -106,17 +111,17 @@
                             sort: "-created",
                             expand: "user,repliedTo,repliedTo.user",
                             filter: `created < "${
-                                messages._?.items[messages._.items.length - 1]
+                                messages?.items[messages.items.length - 1]
                                     .created
                             }"`,
                         },
                     )
                 if (messagesRecords) {
-                    if (messages._) {
-                        messages._ = {
-                            ...messages._,
+                    if (messages) {
+                        messages = {
+                            ...messages,
                             items: [
-                                ...messages._.items,
+                                ...messages.items,
                                 ...messagesRecords.items,
                             ],
                         }
@@ -140,8 +145,8 @@
         if (!details.open && messageIdToEdit._) {
             messageIdToEdit._ = undefined
         }
-        if (details.open && unreadMessagesLength._) {
-            unreadMessagesLength._ = 0
+        if (details.open && unreadMessagesLength) {
+            unreadMessagesLength = 0
         }
     }}
 >
@@ -151,22 +156,22 @@
             title="Chat"
         >
             <IconChatCenteredRegular />
-            {#if unreadMessagesLength._}
+            {#if unreadMessagesLength}
                 <NotificationBlob>
-                    {unreadMessagesLength._}
+                    {unreadMessagesLength}
                 </NotificationBlob>
             {/if}
         </Dialog.Trigger>
     {/snippet}
 
-    {#if messages._ && messages._.items.length}
-        <ContextMenu {loggedInUser}>
+    {#if messages && messages.items.length}
+        <ContextMenu {loggedInUser} {messages}>
             <ol
                 id="messages-wrapper"
                 class="flex flex-col-reverse content-start items-start overflow-y-auto overscroll-y-contain py-4 sm:text-sm"
                 onscroll={handleScroll}
             >
-                {#each messages._?.items ?? [] as message (message.id)}
+                {#each messages?.items ?? [] as message (message.id)}
                     <Message {loggedInUser} {message} />
                 {/each}
                 {#if isFetchingOlderMessages}
@@ -191,15 +196,13 @@
         <p class="px-4 py-6 text-center">No messages found!</p>
     {/if}
 
-    <form
+    <SimpleForm
         class={[
             "bg-background sticky bottom-0 z-1 self-end",
             { "pointer-events-none": isSendingMessage },
         ]}
-        method="post"
-        action="/chat"
-        {@attach enhance(submitMessage)}
-        bind:this={formElement}
+        {...submitMessage}
+        bind:ref={formElement}
     >
         {#if isReplying._}
             <MessageActionPreview
@@ -214,12 +217,12 @@
         {#if messageIdToEdit._}
             <MessageActionPreview
                 title="Editing message"
-                content={messages._?.items.filter(
+                content={messages?.items.filter(
                     (msg) => msg.id === messageIdToEdit._,
                 )[0]?.content ?? ""}
                 messageId={messageIdToEdit._}
                 onClose={() => (messageIdToEdit._ = undefined)}
-                bind:isOpen={isEditingMessage}
+                isOpen={isEditingMessage}
             />
         {/if}
 
@@ -227,10 +230,9 @@
             class="relative grid grid-cols-[1fr_auto] border-t border-gray-50/5 shadow-[0_-1px_3px_0_rgb(0_0_0/0.1),0_-1px_2px_-1px_rgb(0_0_0/0.1)]"
         >
             <textarea
+                {...sendMessage.fields.messageContent.as("text")}
                 class="bg-background outline-inset block field-sizing-content max-h-48 w-full resize-none p-4 placeholder:text-gray-500"
                 bind:this={messageInputElement._}
-                bind:value={messageInputValue}
-                name="messageContent"
                 placeholder="Write your message..."
                 required
                 autocomplete="off"
@@ -244,7 +246,12 @@
                     }
                 }}
                 oninput={(e) => {
-                    messageInputValue = messageInputValue.trimStart()
+                    const input = e.currentTarget
+                    const value = input.value.trimStart()
+                    if (value !== input.value) {
+                        input.value = value
+                        sendMessage.fields.messageContent.set(value)
+                    }
                 }}></textarea>
             <button
                 type="submit"
@@ -266,16 +273,18 @@
             </button>
         </div>
         <input
-            type="hidden"
-            name="replyedMessageId"
-            bind:value={replyedMessageId}
+            {...sendMessage.fields.replyedMessageId.as(
+                "hidden",
+                replyedMessageId ?? "",
+            )}
         />
         <input
-            type="hidden"
-            name="messageIdToEdit"
-            bind:value={messageIdToEdit._}
+            {...sendMessage.fields.messageIdToEdit.as(
+                "hidden",
+                messageIdToEdit._ ?? "",
+            )}
         />
-    </form>
+    </SimpleForm>
 
-    <MessageDeleteModal />
+    <MessageDeleteModal {messages} />
 </SideDrawer>

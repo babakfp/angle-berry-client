@@ -34,8 +34,8 @@
     --font-mono: "Recursive";
     --font-mono--font-variation-settings: "MONO" 1;
 
-    /* When using `.list-inside` when <li><p>...</p></li> the bullets break into separate line. */
-    --spacing-list-inside: 1.05em;
+    /* Problem: `.list-inside` puts the bullet on its own line when `li` contains a block element (e.g. `p`). Fix: use `.pl-list-inside` instead. */
+    --spacing-list-inside: 0.95em;
 
     --spacing-header: var(--header);
     --spacing-dvh-minus-header: var(--dvh-minus-header);

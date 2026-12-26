@@ -20,6 +20,7 @@
         messageIdToEdit,
         messageInputElement,
         replyTargetMessage,
+        selectedMessageIds,
     } from "./chatStates.svelte"
     import ContextMenu from "./ContextMenu.svelte"
     import { sendMessage } from "./data.remote.ts"
@@ -186,6 +187,28 @@
                             messages.items,
                             index,
                         )}
+                        isSelected={selectedMessageIds._.includes(message.id)}
+                        hasSelection={selectedMessageIds._.length > 0}
+                        isContextMenuOpen={isContextMenuOpen._}
+                        onToggleSelection={(messageId) => {
+                            if (selectedMessageIds._.includes(messageId)) {
+                                selectedMessageIds._ =
+                                    selectedMessageIds._.filter(
+                                        (id) => id !== messageId,
+                                    )
+                            } else {
+                                selectedMessageIds._ = [
+                                    ...selectedMessageIds._,
+                                    messageId,
+                                ]
+                            }
+                        }}
+                        onOpenContextMenu={() => {
+                            isContextMenuOpen._ = true
+                        }}
+                        onCloseContextMenu={() => {
+                            isContextMenuOpen._ = false
+                        }}
                     />
                 {/each}
                 {#if isFetchingOlderMessages}

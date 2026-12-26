@@ -8,7 +8,6 @@
         UsersResponse,
     } from "#/utilities/pb/index.ts"
     import { shrinkHeight } from "#/utilities/shrinkHeight.ts"
-    import { isContextMenuOpen, selectedMessageIds } from "../chatStates.svelte"
     import MessageDateAndTime from "./MessageDateAndTime.svelte"
     import MessageReplyPreview from "./MessageReplyPreview.svelte"
 
@@ -16,15 +15,27 @@
         loggedInUser,
         message,
         showSenderName = true,
+        isSelected = false,
+        hasSelection = false,
+        isContextMenuOpen = false,
+        onToggleSelection,
+        onOpenContextMenu,
+        onCloseContextMenu,
     }: {
         loggedInUser: UsersResponse
         message: RealtimeMessagesResponse
         showSenderName?: boolean
+        isSelected?: boolean
+        hasSelection?: boolean
+        isContextMenuOpen?: boolean
+        onToggleSelection: (messageId: string) => void
+        onOpenContextMenu: () => void
+        onCloseContextMenu: () => void
     } = $props()
 
     const isCurrentUser = $derived(message.expand.user.id === loggedInUser.id)
 
-    let interval = $state<number>()
+    let interval = $state<ReturnType<typeof setInterval>>()
 
     let highlight = $state<HTMLDivElement>()
 
@@ -35,18 +46,11 @@
     }
 
     const handleClick = (e: MouseEvent) => {
-        if (selectedMessageIds._.length) {
-            if (selectedMessageIds._.includes(message.id)) {
-                selectedMessageIds._ = selectedMessageIds._.filter(
-                    (id) => id !== message.id,
-                )
-            } else {
-                selectedMessageIds._.push(message.id)
-            }
-            // @ts-expect-error TODO
-        } else if (e.pointerType !== "mouse") {
-            if (isContextMenuOpen._) {
-                isContextMenuOpen._ = false
+        if (hasSelection) {
+            onToggleSelection(message.id)
+        } else if ("pointerType" in e && e.pointerType !== "mouse") {
+            if (isContextMenuOpen) {
+                onCloseContextMenu()
                 return
             }
             // Ark opens on right-click or long-press, so fake a right-click for taps
@@ -72,15 +76,13 @@
                 {...props({
                     oncontextmenu: () => {
                         animateHighlight()
-                        isContextMenuOpen._ = true
+                        onOpenContextMenu()
                     },
                 })}
                 class={[
                     "relative grid gap-1.5 px-4 py-2",
                     {
-                        "bg-blue-400/10": selectedMessageIds._.includes(
-                            message.id,
-                        ),
+                        "bg-blue-400/10": isSelected,
                     },
                 ]}
                 transition:shrinkHeight={{ duration: 200 }}
@@ -130,14 +132,14 @@
                     updated={message.updated}
                 />
 
-                {#if selectedMessageIds._.length}
+                {#if hasSelection}
                     <div
                         class={[
                             "absolute bottom-6 flex text-xl",
                             isCurrentUser ? "left-4" : "right-4",
                         ]}
                     >
-                        {#if selectedMessageIds._.includes(message.id)}
+                        {#if isSelected}
                             <IconCheckCircleRegular class="text-green-400" />
                         {:else}
                             <IconCircleRegular />

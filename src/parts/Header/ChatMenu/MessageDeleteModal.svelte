@@ -8,7 +8,7 @@
     } from "#/utilities/pb/index.ts"
 
     let {
-        messages,
+        messages = $bindable(),
         contextMenuTargetMessage = $bindable(),
         isReplying = $bindable(false),
         messageIdsToDelete = $bindable([]),

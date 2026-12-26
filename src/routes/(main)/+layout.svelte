@@ -181,7 +181,7 @@
     tiers={data.tiers}
     {events}
     {unseenEventsLength}
-    {messages}
+    bind:messages
     {unreadMessagesLength}
 />
 

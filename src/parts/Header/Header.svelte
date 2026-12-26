@@ -16,7 +16,7 @@
         tiers,
         events,
         unseenEventsLength,
-        messages,
+        messages = $bindable(),
         unreadMessagesLength,
     }: {
         loggedInUser: UsersResponse
@@ -47,7 +47,7 @@
 
         <div class="flex">
             <EventsMenu {loggedInUser} {events} {unseenEventsLength} />
-            <ChatMenu {loggedInUser} {messages} {unreadMessagesLength} />
+            <ChatMenu {loggedInUser} bind:messages {unreadMessagesLength} />
             <UserMenu {loggedInUser} {tiers} />
         </div>
     </div>

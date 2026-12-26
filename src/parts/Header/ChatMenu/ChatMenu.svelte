@@ -22,7 +22,7 @@
 
     let {
         loggedInUser,
-        messages,
+        messages = $bindable(),
         unreadMessagesLength,
     }: {
         loggedInUser: UsersResponse
@@ -335,7 +335,7 @@
     </SimpleForm>
 
     <MessageDeleteModal
-        {messages}
+        bind:messages
         bind:contextMenuTargetMessage
         bind:isReplying
         bind:messageIdsToDelete

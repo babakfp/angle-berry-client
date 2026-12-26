@@ -112,7 +112,7 @@
     <Select.Control>
         <Select.Trigger
             class={[
-                "z-2 flex h-11 w-full items-center justify-between rounded bg-gray-700 px-4 hover:bg-gray-600",
+                "z-2 flex h-11 w-full items-center justify-between rounded px-4 border-2 border-gray-700",
                 { "pointer-events-none opacity-50": readonly },
             ]}
         >

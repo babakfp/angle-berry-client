@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount, type Snippet } from "svelte"
+    import { onDestroy, onMount, untrack, type Snippet } from "svelte"
     import AnimatePageNavigation from "#/components/AnimatePageNavigation.svelte"
     import Header from "#/parts/Header/Header.svelte"
     import { pb } from "#/states/pb.svelte.ts"
@@ -28,8 +28,8 @@
     let messages = $state<ListResult<RealtimeMessagesResponse> | undefined>()
     let unreadMessagesLength = $state(0)
 
-    events = data.events
-    messages = data.messages
+    events = untrack(() => data.events)
+    messages = untrack(() => data.messages)
 
     onMount(async () => {
         try {

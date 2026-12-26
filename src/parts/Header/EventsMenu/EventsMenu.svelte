@@ -121,7 +121,7 @@
             <button
                 {...props}
                 class={[
-                    "rounded-full border border-gray-50/10 bg-gray-700 px-1.5 py-px",
+                    "cursor-help rounded-full border border-gray-50/10 bg-gray-700 px-1.5 py-px",
                     props.class,
                 ]}
             >

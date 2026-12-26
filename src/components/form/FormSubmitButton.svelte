@@ -21,6 +21,7 @@
     class={[
         class_,
         "btn btn-brand h-14 w-full will-change-transform active:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+        { "cursor-wait": isLoading },
     ]}
     disabled={disabled || isLoading}
 >

@@ -62,7 +62,10 @@
     }
 </script>
 
-<li id={message.id} class={["w-full", { "ml-auto": isCurrentUser }]}>
+<li
+    id={message.id}
+    class={["w-full cursor-context-menu", { "ml-auto": isCurrentUser }]}
+>
     <Menu.ContextTrigger value={message.id}>
         {#snippet asChild(props)}
             <div

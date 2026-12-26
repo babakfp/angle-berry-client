@@ -11,7 +11,7 @@
         content: string
     } = $props()
 
-    let interval: number | undefined
+    let interval: ReturnType<typeof setInterval> | undefined
 
     const handleGoToMessage = () => {
         interval = goToMessage(id, interval)

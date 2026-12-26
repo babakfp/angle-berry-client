@@ -1,6 +1,6 @@
 export const highlightAnimate = (
     element: HTMLElement,
-    interval: number | undefined,
+    interval: ReturnType<typeof setInterval> | undefined,
 ) => {
     if (interval) clearInterval(interval)
 

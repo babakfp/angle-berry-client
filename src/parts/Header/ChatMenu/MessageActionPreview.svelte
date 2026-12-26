@@ -17,7 +17,7 @@
         onClose: () => void
     } = $props()
 
-    let interval: number | undefined
+    let interval: ReturnType<typeof setInterval> | undefined
 
     const handleJumpToMessage = () => {
         interval = goToMessage(messageId, interval)

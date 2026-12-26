@@ -7,7 +7,7 @@ import { highlightAnimate } from "#/utilities/highlightAnimate.ts"
  */
 export const goToMessage = (
     messageId: string,
-    interval: number | undefined,
+    interval: ReturnType<typeof setInterval> | undefined,
 ) => {
     // Get the element with the specified ID.
     const messageElement = document.getElementById(messageId)

@@ -24,15 +24,6 @@
     } = $props()
 
     let isDeletingMessage = $state(false)
-    let isDeletePopupOpen = $state(false)
-    $effect(() => {
-        isDeletePopupOpen = !!messageIdsToDelete.length
-    })
-    $effect(() => {
-        if (!isDeletePopupOpen && messageIdsToDelete.length)
-            messageIdsToDelete = []
-    })
-
     const handleDelete = async () => {
         try {
             const isMessageDeleted = await Promise.all(
@@ -77,7 +68,10 @@
 <Dialog
     title="Delete message"
     description="Are you sure you want to delete this message?"
-    bind:isOpen={isDeletePopupOpen}
+    open={messageIdsToDelete.length > 0}
+    onOpenChange={(open) => {
+        if (!open) messageIdsToDelete = []
+    }}
 >
     {#snippet actions()}
         <button

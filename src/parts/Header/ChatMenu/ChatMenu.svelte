@@ -263,7 +263,7 @@
                 content={replyTargetMessage?.content || ""}
                 messageId={replyTargetMessage?.id || ""}
                 onClose={() => (isReplying = false)}
-                bind:isOpen={isReplying}
+                isOpen={isReplying}
             />
         {/if}
 

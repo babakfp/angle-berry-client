@@ -114,8 +114,9 @@
 
 <Dialog
     title="Videos gallery"
-    bind:isOpen={isGalleryPopupOpen}
-    isFullSize={true}
+    open={isGalleryPopupOpen}
+    onOpenChange={(open) => (isGalleryPopupOpen = open)}
+    fullSize
 >
     <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {#each data.videos as video (video.id)}

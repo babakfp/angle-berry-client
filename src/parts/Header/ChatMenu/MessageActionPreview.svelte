@@ -7,7 +7,7 @@
         title,
         content,
         messageId,
-        isOpen = $bindable(false),
+        isOpen = false,
         onClose,
     }: {
         title: string
@@ -24,7 +24,6 @@
     }
 
     const handleClosing = () => {
-        isOpen = false
         onClose()
     }
 </script>

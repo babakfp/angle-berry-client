@@ -57,10 +57,6 @@
     )
     const isOwnTarget = $derived(target?.expand.user.id === loggedInUser.id)
 
-    $effect(() => {
-        contextMenuTargetMessage = target
-    })
-
     const resetCopyState = () => {
         clearTimeout(copyTimeoutId)
         copyTimeoutId = undefined
@@ -114,10 +110,6 @@
     const clearSelection = () => {
         selectedMessageIds = []
     }
-
-    $effect(() => {
-        if (isContextMenuOpen) shouldFocusInput = false
-    })
 </script>
 
 <svelte:document
@@ -135,11 +127,15 @@
     open={isContextMenuOpen}
     onOpenChange={({ open }) => {
         isContextMenuOpen = open
+        if (open) shouldFocusInput = false
         resetCopyState()
     }}
     {triggerValue}
     onTriggerValueChange={({ value }) => {
         triggerValue = value
+        contextMenuTargetMessage = messages?.items.find(
+            (message) => message.id === value,
+        )
         resetCopyState()
     }}
     finalFocusEl={() =>

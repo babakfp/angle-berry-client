@@ -4,8 +4,11 @@
     let {
         type = "text",
         value = $bindable(""),
+        onInput,
         ...rest
-    }: HTMLInputAttributes = $props()
+    }: HTMLInputAttributes & {
+        onInput?: () => void
+    } = $props()
 
     const bindValue: FormEventHandler<HTMLInputElement> = (e) => {
         if (type === "number" || type === "range") {
@@ -13,6 +16,7 @@
         } else {
             value = (e.target as HTMLInputElement).value
         }
+        onInput?.()
     }
 </script>
 

@@ -45,9 +45,10 @@
         }
     }
 
-    $effect(() => {
-        handleGroup(!!checked)
-    })
+    const handleChange: ChangeEventHandler<HTMLInputElement> = (event) => {
+        handleGroup(event.currentTarget.checked)
+        onchange?.(event)
+    }
 </script>
 
 <div class="grid">
@@ -65,7 +66,7 @@
                 class="pointer-events-none absolute opacity-0"
                 type="checkbox"
                 bind:checked
-                {onchange}
+                onchange={handleChange}
                 {value}
                 {disabled}
                 {name}

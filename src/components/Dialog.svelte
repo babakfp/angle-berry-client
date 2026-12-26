@@ -6,35 +6,35 @@
     let {
         title,
         description,
-        isOpen = $bindable(),
-        isFullSize,
+        open = false,
+        onOpenChange,
+        fullSize = false,
         children,
         actions,
     }: {
         title?: string
         description?: string
-        isOpen?: boolean
-        isFullSize?: boolean
+        open?: boolean
+        onOpenChange?: (open: boolean) => void
+        fullSize?: boolean
         children?: Snippet
         actions?: Snippet
     } = $props()
 </script>
 
-<Dialog.Root open={!!isOpen} onOpenChange={({ open }) => (isOpen = open)}>
+<Dialog.Root {open} onOpenChange={({ open }) => onOpenChange?.(open)}>
     <Portal>
         <Dialog.Backdrop class="bg-background/50 fixed inset-0 z-25" />
         <Dialog.Positioner
             class={[
                 "fixed inset-0 z-25 flex h-dvh w-dvw items-center justify-center",
-                isFullSize ? "p-0 sm:p-8" : "p-8",
+                fullSize ? "p-0 sm:p-8" : "p-8",
             ]}
         >
             <Dialog.Content
                 class={[
                     "grid max-h-full gap-6 overflow-y-auto overscroll-y-contain bg-gray-700 drop-shadow",
-                    isFullSize ?
-                        "h-full w-full sm:rounded"
-                    :   "max-w-md rounded",
+                    fullSize ? "h-full w-full sm:rounded" : "max-w-md rounded",
                 ]}
             >
                 <div class="grid gap-4 p-6 pb-0">

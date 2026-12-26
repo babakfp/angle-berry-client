@@ -150,12 +150,3 @@
         {/snippet}
     </Menu.ContextTrigger>
 </li>
-
-<style>
-    @reference "../../../../app.css";
-
-    /* NOTE: This is for when we add markdown support */
-    .message-content-wrapper :global(a) {
-        @apply break-all;
-    }
-</style>

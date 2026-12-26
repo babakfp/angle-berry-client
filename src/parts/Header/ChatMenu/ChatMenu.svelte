@@ -5,6 +5,7 @@
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
     import { untrack } from "svelte"
+    import toast from "svelte-hot-french-toast"
     import SimpleForm from "#/components/form/SimpleForm.svelte"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
@@ -93,57 +94,68 @@
         || items[index].expand.user.id !== items[index + 1]?.expand.user.id
 
     let isFetchingOlderMessages = $state(false)
-    let isSomethingWentWrongWhenFetchingOlderMessages = $state(false)
-    let pageNumberFortheNextOlderMessagesToFetch = 2
+    let isFetchingOlderMessagesErrored = $state(false)
+    let hasMoreOlderMessages = $state(
+        messages ? messages.totalItems > messages.items.length : false,
+    )
+    const olderMessagesPrefetchDistance = 200
+    const fetchOlderMessages = async () => {
+        if (!messages || isFetchingOlderMessages || !hasMoreOlderMessages)
+            return
+
+        const oldestMessage = messages.items.at(-1)
+        if (!oldestMessage) return
+
+        isFetchingOlderMessages = true
+        isFetchingOlderMessagesErrored = false
+
+        try {
+            const olderMessages = await pb._.collection(
+                "messages",
+            ).getList<RealtimeMessagesResponse>(1, 50, {
+                sort: "-created",
+                expand: "user,repliedTo,repliedTo.user",
+                filter: `created < "${oldestMessage.created}"`,
+            })
+
+            if (messages) {
+                const currentMessageIds = new Set(
+                    messages.items.map((message) => message.id),
+                )
+                const newOlderMessages = olderMessages.items.filter(
+                    (message) => !currentMessageIds.has(message.id),
+                )
+                messages = {
+                    ...messages,
+                    items: [...messages.items, ...newOlderMessages],
+                }
+            }
+
+            hasMoreOlderMessages =
+                olderMessages.totalItems > olderMessages.items.length
+        } catch (error) {
+            isFetchingOlderMessagesErrored = true
+            toast.error(String(error))
+        } finally {
+            isFetchingOlderMessages = false
+        }
+    }
+
     const handleScroll = async (e: Event) => {
         if (!messages) return
         isContextMenuOpen = false
 
-        // Is reached the top of the scrollable?
-        // Added + 200 to fetch the data earlier for a better UX
-        if (
-            !isFetchingOlderMessages
-            && pageNumberFortheNextOlderMessagesToFetch <= messages.totalPages
-            && Math.abs((e.target as HTMLOListElement).scrollTop) + 200
-                >= (e.target as HTMLOListElement).scrollHeight
-                    - (e.target as HTMLOListElement).clientHeight
-        ) {
-            try {
-                isFetchingOlderMessages = true
-                isSomethingWentWrongWhenFetchingOlderMessages = false
+        const messagesListElement = e.currentTarget as HTMLOListElement
+        const scrollOffset = Math.abs(messagesListElement.scrollTop)
+        const maxScrollOffset =
+            messagesListElement.scrollHeight - messagesListElement.clientHeight
+        const isNearOldestMessagesEdge =
+            scrollOffset + olderMessagesPrefetchDistance >= maxScrollOffset
+        if (isFetchingOlderMessages) return
+        if (!hasMoreOlderMessages) return
+        if (!isNearOldestMessagesEdge) return
 
-                const messagesRecords: ListResult<RealtimeMessagesResponse> =
-                    await pb._.collection("messages").getList(
-                        pageNumberFortheNextOlderMessagesToFetch,
-                        50,
-                        {
-                            sort: "-created",
-                            expand: "user,repliedTo,repliedTo.user",
-                            filter: `created < "${
-                                messages?.items[messages.items.length - 1]
-                                    .created
-                            }"`,
-                        },
-                    )
-                if (messagesRecords) {
-                    if (messages) {
-                        messages = {
-                            ...messages,
-                            items: [
-                                ...messages.items,
-                                ...messagesRecords.items,
-                            ],
-                        }
-                    }
-
-                    isFetchingOlderMessages = false
-                    pageNumberFortheNextOlderMessagesToFetch += 1
-                }
-            } catch (error) {
-                isSomethingWentWrongWhenFetchingOlderMessages = true
-                throw error
-            }
-        }
+        await fetchOlderMessages()
     }
 </script>
 
@@ -222,16 +234,18 @@
                         }}
                     />
                 {/each}
-                {#if isFetchingOlderMessages}
+                {#if isFetchingOlderMessages || isFetchingOlderMessagesErrored}
                     <div
                         class="mx-auto flex items-center gap-2 px-4 text-gray-500"
                     >
-                        {#if isSomethingWentWrongWhenFetchingOlderMessages}
+                        {#if isFetchingOlderMessagesErrored}
                             <p>
                                 Something went wrong! Maybe refreshing the page
                                 can solve the problem.
                             </p>
-                            <button type="button">Try again</button>
+                            <button type="button" onclick={fetchOlderMessages}>
+                                Try again
+                            </button>
                         {:else}
                             <p>Fetching older messages</p>
                             <IconSpinnerRegular class="animate-spin text-xl" />

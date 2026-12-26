@@ -1,7 +1,7 @@
 <script lang="ts">
     import { Menu } from "@ark-ui/svelte/menu"
-    import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte"
-    import IconCircleRegular from "phosphor-icons-svelte/IconCircleRegular.svelte"
+    import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
+    import IconSquareRegular from "phosphor-icons-svelte/IconSquareRegular.svelte"
     import { highlightAnimate } from "#/utilities/highlightAnimate.ts"
     import type {
         RealtimeMessagesResponse,
@@ -82,7 +82,9 @@
                 class={[
                     "relative grid gap-1.5 px-4 py-2",
                     {
-                        "bg-blue-400/10": isSelected,
+                        "bg-gray-700/25": isSelected ,
+                        "border-r-2": isSelected && isCurrentUser,
+                        "border-l-2": isSelected && !isCurrentUser,
                     },
                 ]}
                 transition:shrinkHeight={{ duration: 200 }}
@@ -103,9 +105,9 @@
 
                 <div
                     class={[
-                        "message-content-wrapper relative z-1 max-w-80 overflow-hidden rounded bg-gray-700 break-words shadow",
+                        "message-content-wrapper relative z-1 max-w-80 rounded bg-gray-700 break-words shadow",
                         isCurrentUser ?
-                            "justify-self-end rounded-br-[2px] bg-[#7e6dd1]! text-gray-50"
+                            "justify-self-end rounded-br-[2px] text-gray-50"
                         :   "justify-self-start rounded-tl-[2px]",
                     ]}
                 >
@@ -135,14 +137,14 @@
                 {#if hasSelection}
                     <div
                         class={[
-                            "absolute bottom-6 flex text-xl",
+                            "absolute bottom-6 flex text-xl text-gray-50",
                             isCurrentUser ? "left-4" : "right-4",
                         ]}
                     >
                         {#if isSelected}
-                            <IconCheckCircleRegular class="text-green-400" />
+                            <IconCheckSquareRegular />
                         {:else}
-                            <IconCircleRegular />
+                            <IconSquareRegular />
                         {/if}
                     </div>
                 {/if}

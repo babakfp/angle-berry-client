@@ -2,38 +2,44 @@
     import { Menu } from "@ark-ui/svelte/menu"
     import { Portal } from "@ark-ui/svelte/portal"
     import IconArrowUUpLeftRegular from "phosphor-icons-svelte/IconArrowUUpLeftRegular.svelte"
-    import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
-    import IconXSquareRegular from "phosphor-icons-svelte/IconXSquareRegular.svelte"
     import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte"
+    import IconCheckSquareRegular from "phosphor-icons-svelte/IconCheckSquareRegular.svelte"
     import IconCopySimpleRegular from "phosphor-icons-svelte/IconCopySimpleRegular.svelte"
     import IconPencilSimpleRegular from "phosphor-icons-svelte/IconPencilSimpleRegular.svelte"
     import IconTrashSimpleRegular from "phosphor-icons-svelte/IconTrashSimpleRegular.svelte"
+    import IconXSquareRegular from "phosphor-icons-svelte/IconXSquareRegular.svelte"
     import type { Snippet } from "svelte"
     import type {
         ListResult,
         RealtimeMessagesResponse,
         UsersResponse,
     } from "#/utilities/pb/index.ts"
-    import {
-        contextMenuTargetMessage,
-        isContextMenuOpen,
-        isReplying,
-        messageIdsToDelete,
-        messageIdToEdit,
-        messageInputElement,
-        replyTargetMessage,
-        selectedMessageIds,
-    } from "./chatStates.svelte"
     import MessageContextMenuItem from "./MessageContextMenuItem.svelte"
 
     let {
         loggedInUser,
         messages,
         children,
+        isContextMenuOpen = $bindable(false),
+        contextMenuTargetMessage = $bindable(),
+        isReplying = $bindable(false),
+        messageIdsToDelete = $bindable([]),
+        messageIdToEdit = $bindable(),
+        messageInputElement = $bindable(),
+        replyTargetMessage = $bindable(),
+        selectedMessageIds = $bindable([]),
     }: {
         loggedInUser: UsersResponse
         messages: ListResult<RealtimeMessagesResponse> | undefined
         children?: Snippet
+        isContextMenuOpen?: boolean
+        contextMenuTargetMessage?: RealtimeMessagesResponse | undefined
+        isReplying?: boolean
+        messageIdsToDelete?: string[]
+        messageIdToEdit?: string | undefined
+        messageInputElement?: HTMLTextAreaElement | undefined
+        replyTargetMessage?: RealtimeMessagesResponse | undefined
+        selectedMessageIds?: string[]
     } = $props()
 
     let triggerValue = $state<string | null>(null)
@@ -43,14 +49,14 @@
     const target = $derived(
         messages?.items.find((msg) => msg.id === triggerValue),
     )
-    const hasSelection = $derived(selectedMessageIds._.length > 0)
+    const hasSelection = $derived(selectedMessageIds.length > 0)
     const isTargetSelected = $derived(
-        !!target && selectedMessageIds._.includes(target.id),
+        !!target && selectedMessageIds.includes(target.id),
     )
     const isOwnTarget = $derived(target?.expand.user.id === loggedInUser.id)
 
     $effect(() => {
-        contextMenuTargetMessage._ = target
+        contextMenuTargetMessage = target
     })
 
     const resetCopyState = () => {
@@ -60,16 +66,16 @@
 
     const replyMessage = () => {
         if (!target) return
-        isReplying._ = true
-        replyTargetMessage._ = target
-        messageIdToEdit._ = undefined
+        isReplying = true
+        replyTargetMessage = target
+        messageIdToEdit = undefined
         shouldFocusInput = true
     }
 
     const editMessage = () => {
         if (!target) return
-        messageIdToEdit._ = target.id
-        isReplying._ = false
+        messageIdToEdit = target.id
+        isReplying = false
         shouldFocusInput = true
     }
 
@@ -77,7 +83,7 @@
         let text = target?.content ?? ""
         if (hasSelection) {
             text = (messages?.items ?? [])
-                .filter((msg) => selectedMessageIds._.includes(msg.id))
+                .filter((msg) => selectedMessageIds.includes(msg.id))
                 .sort(
                     (a, b) =>
                         new Date(a.created).getTime()
@@ -89,33 +95,33 @@
         }
         await navigator.clipboard.writeText(text.replaceAll("<br>", "\n"))
         copyTimeoutId = setTimeout(() => {
-            isContextMenuOpen._ = false
+            isContextMenuOpen = false
             copyTimeoutId = undefined
         }, 1000)
     }
 
     const deleteMessages = () => {
         if (!target) return
-        messageIdsToDelete._ = hasSelection ? selectedMessageIds._ : [target.id]
+        messageIdsToDelete = hasSelection ? selectedMessageIds : [target.id]
     }
 
     const selectMessage = () => {
         if (!target) return
-        selectedMessageIds._ = [...selectedMessageIds._, target.id]
+        selectedMessageIds = [...selectedMessageIds, target.id]
     }
 
     const clearSelection = () => {
-        selectedMessageIds._ = []
+        selectedMessageIds = []
     }
 
     $effect(() => {
-        if (isContextMenuOpen._) shouldFocusInput = false
+        if (isContextMenuOpen) shouldFocusInput = false
     })
 </script>
 
 <svelte:document
     onmouseleave={() => {
-        isContextMenuOpen._ = false
+        isContextMenuOpen = false
         resetCopyState()
     }}
 />
@@ -125,9 +131,9 @@
         placement: "bottom-start",
         offset: { mainAxis: -20, crossAxis: 14 },
     }}
-    open={isContextMenuOpen._}
+    open={isContextMenuOpen}
     onOpenChange={({ open }) => {
-        isContextMenuOpen._ = open
+        isContextMenuOpen = open
         resetCopyState()
     }}
     {triggerValue}
@@ -136,7 +142,7 @@
         resetCopyState()
     }}
     finalFocusEl={() =>
-        shouldFocusInput ? (messageInputElement._ ?? null) : null}
+        shouldFocusInput ? (messageInputElement ?? null) : null}
 >
     {@render children?.()}
 

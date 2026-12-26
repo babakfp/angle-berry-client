@@ -6,34 +6,37 @@
         ListResult,
         RealtimeMessagesResponse,
     } from "#/utilities/pb/index.ts"
-    import {
-        contextMenuTargetMessage,
-        isReplying,
-        messageIdsToDelete,
-        messageIdToEdit,
-        selectedMessageIds,
-    } from "./chatStates.svelte"
 
     let {
         messages,
+        contextMenuTargetMessage = $bindable(),
+        isReplying = $bindable(false),
+        messageIdsToDelete = $bindable([]),
+        messageIdToEdit = $bindable(),
+        selectedMessageIds = $bindable([]),
     }: {
         messages: ListResult<RealtimeMessagesResponse> | undefined
+        contextMenuTargetMessage?: RealtimeMessagesResponse | undefined
+        isReplying?: boolean
+        messageIdsToDelete?: string[]
+        messageIdToEdit?: string | undefined
+        selectedMessageIds?: string[]
     } = $props()
 
     let isDeletingMessage = $state(false)
     let isDeletePopupOpen = $state(false)
     $effect(() => {
-        isDeletePopupOpen = !!messageIdsToDelete._.length
+        isDeletePopupOpen = !!messageIdsToDelete.length
     })
     $effect(() => {
-        if (!isDeletePopupOpen && messageIdsToDelete._.length)
-            messageIdsToDelete._ = []
+        if (!isDeletePopupOpen && messageIdsToDelete.length)
+            messageIdsToDelete = []
     })
 
     const handleDelete = async () => {
         try {
             const isMessageDeleted = await Promise.all(
-                messageIdsToDelete._.map((messageId) =>
+                messageIdsToDelete.map((messageId) =>
                     pb._.collection("messages").delete(messageId),
                 ),
             )
@@ -42,17 +45,17 @@
 
             if (isMessageDeleted) {
                 isDeletingMessage = false
-                messageIdsToDelete._ = []
-                selectedMessageIds._ = []
-                messageIdToEdit._ = undefined
-                isReplying._ = false
+                messageIdsToDelete = []
+                selectedMessageIds = []
+                messageIdToEdit = undefined
+                isReplying = false
 
                 // Remove other messages reply preview to that deleted message
                 if (messages) {
                     messages.items = messages.items.map((msg) => {
                         if (
                             msg.repliedTo
-                            && msg.repliedTo === contextMenuTargetMessage._?.id
+                            && msg.repliedTo === contextMenuTargetMessage?.id
                         ) {
                             msg.repliedTo = ""
                             msg.expand.repliedTo = undefined
@@ -64,9 +67,9 @@
         } catch (error) {
             console.error(error)
             isDeletingMessage = false
-            messageIdsToDelete._ = []
-            messageIdToEdit._ = undefined
-            isReplying._ = false
+            messageIdsToDelete = []
+            messageIdToEdit = undefined
+            isReplying = false
         }
     }
 </script>
@@ -80,7 +83,7 @@
         <button
             type="button"
             class="btn btn-gray"
-            onclick={() => (messageIdsToDelete._ = [])}
+            onclick={() => (messageIdsToDelete = [])}
         >
             Cancel
         </button>

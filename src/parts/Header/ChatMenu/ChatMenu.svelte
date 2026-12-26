@@ -14,14 +14,6 @@
         RealtimeMessagesResponse,
         UsersResponse,
     } from "#/utilities/pb/index.ts"
-    import {
-        isContextMenuOpen,
-        isReplying,
-        messageIdToEdit,
-        messageInputElement,
-        replyTargetMessage,
-        selectedMessageIds,
-    } from "./chatStates.svelte"
     import ContextMenu from "./ContextMenu.svelte"
     import { sendMessage } from "./data.remote.ts"
     import Message from "./Message/Message.svelte"
@@ -38,6 +30,15 @@
         unreadMessagesLength: number
     } = $props()
 
+    let isContextMenuOpen = $state(false)
+    let contextMenuTargetMessage = $state<RealtimeMessagesResponse>()
+    let messageIdsToDelete = $state<string[]>([])
+    let messageIdToEdit = $state<string>()
+    let isReplying = $state(false)
+    let replyTargetMessage = $state<RealtimeMessagesResponse>()
+    let messageInputElement = $state<HTMLTextAreaElement>()
+    let selectedMessageIds = $state<string[]>([])
+
     // TODO: WTF IS THIS!!!
     $effect(() => {
         untrack(() => {
@@ -45,7 +46,7 @@
 
             sendMessage.fields.messageContent.set(
                 messages.items
-                    .find((msg) => msg.id === messageIdToEdit._)
+                    .find((msg) => msg.id === messageIdToEdit)
                     ?.content.replaceAll("<br>", "\n") ?? "",
             )
         })
@@ -54,7 +55,7 @@
     let isEditingMessage = $state(false)
 
     $effect(() => {
-        isEditingMessage = !!messageIdToEdit._
+        isEditingMessage = !!messageIdToEdit
     })
 
     let isSendingMessage = $state(false)
@@ -63,11 +64,11 @@
             return
         }
         isSendingMessage = true
-        messageInputElement._?.focus()
+        messageInputElement?.focus()
         try {
             if (await form.submit()) {
-                isReplying._ = false
-                messageIdToEdit._ = undefined
+                isReplying = false
+                messageIdToEdit = undefined
                 sendMessage.fields.messageContent.set("")
                 form.element.reset()
             }
@@ -75,13 +76,13 @@
             isSendingMessage = false
             // it shows that input is focused after sending, but i do't see the caret in it and can't type
             // SvelteKit also clears the page's text selection in a setTimeout just after moving focus. That runs after your focus() call, and it's what removes the caret.
-            setTimeout(() => messageInputElement._?.focus())
+            setTimeout(() => messageInputElement?.focus())
         }
     })
 
     let formElement = $state<HTMLFormElement>()
     const replyedMessageId = $derived(
-        isReplying._ ? replyTargetMessage._?.id : undefined,
+        isReplying ? replyTargetMessage?.id : undefined,
     )
 
     const shouldShowSenderName = (
@@ -96,7 +97,7 @@
     let pageNumberFortheNextOlderMessagesToFetch = 2
     const handleScroll = async (e: Event) => {
         if (!messages) return
-        isContextMenuOpen._ = false
+        isContextMenuOpen = false
 
         // Is reached the top of the scrollable?
         // Added + 200 to fetch the data earlier for a better UX
@@ -150,8 +151,8 @@
     title="Chat"
     classContent="grid-rows-[auto_1fr_auto] sm:grid-rows-[1fr_auto]"
     onOpenChange={(details) => {
-        if (!details.open && messageIdToEdit._) {
-            messageIdToEdit._ = undefined
+        if (!details.open && messageIdToEdit) {
+            messageIdToEdit = undefined
         }
         if (details.open && unreadMessagesLength) {
             unreadMessagesLength = 0
@@ -173,7 +174,18 @@
     {/snippet}
 
     {#if messages && messages.items.length}
-        <ContextMenu {loggedInUser} {messages}>
+        <ContextMenu
+            {loggedInUser}
+            {messages}
+            bind:isContextMenuOpen
+            bind:contextMenuTargetMessage
+            bind:isReplying
+            bind:messageIdsToDelete
+            bind:messageIdToEdit
+            bind:messageInputElement
+            bind:replyTargetMessage
+            bind:selectedMessageIds
+        >
             <ol
                 id="messages-wrapper"
                 class="flex flex-col-reverse content-start items-start overflow-y-auto overscroll-y-contain py-4 sm:text-sm"
@@ -187,27 +199,26 @@
                             messages.items,
                             index,
                         )}
-                        isSelected={selectedMessageIds._.includes(message.id)}
-                        hasSelection={selectedMessageIds._.length > 0}
-                        isContextMenuOpen={isContextMenuOpen._}
+                        isSelected={selectedMessageIds.includes(message.id)}
+                        hasSelection={selectedMessageIds.length > 0}
+                        {isContextMenuOpen}
                         onToggleSelection={(messageId) => {
-                            if (selectedMessageIds._.includes(messageId)) {
-                                selectedMessageIds._ =
-                                    selectedMessageIds._.filter(
-                                        (id) => id !== messageId,
-                                    )
+                            if (selectedMessageIds.includes(messageId)) {
+                                selectedMessageIds = selectedMessageIds.filter(
+                                    (id) => id !== messageId,
+                                )
                             } else {
-                                selectedMessageIds._ = [
-                                    ...selectedMessageIds._,
+                                selectedMessageIds = [
+                                    ...selectedMessageIds,
                                     messageId,
                                 ]
                             }
                         }}
                         onOpenContextMenu={() => {
-                            isContextMenuOpen._ = true
+                            isContextMenuOpen = true
                         }}
                         onCloseContextMenu={() => {
-                            isContextMenuOpen._ = false
+                            isContextMenuOpen = false
                         }}
                     />
                 {/each}
@@ -241,24 +252,24 @@
         {...submitMessage}
         bind:ref={formElement}
     >
-        {#if isReplying._}
+        {#if isReplying}
             <MessageActionPreview
-                title="Replying to {replyTargetMessage._?.expand.user.username}"
-                content={replyTargetMessage._?.content || ""}
-                messageId={replyTargetMessage._?.id || ""}
-                onClose={() => (isReplying._ = false)}
-                bind:isOpen={isReplying._}
+                title="Replying to {replyTargetMessage?.expand.user.username}"
+                content={replyTargetMessage?.content || ""}
+                messageId={replyTargetMessage?.id || ""}
+                onClose={() => (isReplying = false)}
+                bind:isOpen={isReplying}
             />
         {/if}
 
-        {#if messageIdToEdit._}
+        {#if messageIdToEdit}
             <MessageActionPreview
                 title="Editing message"
                 content={messages?.items.filter(
-                    (msg) => msg.id === messageIdToEdit._,
+                    (msg) => msg.id === messageIdToEdit,
                 )[0]?.content ?? ""}
-                messageId={messageIdToEdit._}
-                onClose={() => (messageIdToEdit._ = undefined)}
+                messageId={messageIdToEdit}
+                onClose={() => (messageIdToEdit = undefined)}
                 isOpen={isEditingMessage}
             />
         {/if}
@@ -269,7 +280,7 @@
             <textarea
                 {...sendMessage.fields.messageContent.as("text")}
                 class="bg-background outline-inset block field-sizing-content max-h-48 w-full resize-none p-4 placeholder:text-gray-500"
-                bind:this={messageInputElement._}
+                bind:this={messageInputElement}
                 placeholder="Write your message..."
                 required
                 autocomplete="off"
@@ -299,7 +310,7 @@
                 disabled={isSendingMessage}
             >
                 <div class="flex min-h-14 items-center px-4 text-2xl">
-                    {#if messageIdToEdit._}
+                    {#if messageIdToEdit}
                         <IconCheckRegular />
                     {:else if isSendingMessage}
                         <IconSpinnerRegular class="animate-spin" />
@@ -318,10 +329,17 @@
         <input
             {...sendMessage.fields.messageIdToEdit.as(
                 "hidden",
-                messageIdToEdit._ ?? "",
+                messageIdToEdit ?? "",
             )}
         />
     </SimpleForm>
 
-    <MessageDeleteModal {messages} />
+    <MessageDeleteModal
+        {messages}
+        bind:contextMenuTargetMessage
+        bind:isReplying
+        bind:messageIdsToDelete
+        bind:messageIdToEdit
+        bind:selectedMessageIds
+    />
 </SideDrawer>

@@ -98,7 +98,7 @@
 
                 <div
                     class={[
-                        "message-content-wrapper relative z-1 max-w-80 rounded bg-gray-700 break-words shadow",
+                        "message-content-wrapper relative z-1 max-w-80 overflow-hidden rounded bg-gray-700 break-words shadow",
                         isCurrentUser ?
                             "justify-self-end rounded-br-[2px] bg-[#7e6dd1]! text-gray-50"
                         :   "justify-self-start rounded-tl-[2px]",

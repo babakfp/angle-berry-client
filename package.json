@@ -16,7 +16,6 @@
     },
     "devDependencies": {
         "@ark-ui/svelte": "^5.25.4",
-        "@formisch/svelte": "^1.2.0",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
         "@sveltejs/adapter-vercel": "^7.0.5",
         "@sveltejs/kit": "^3.7.0",

@@ -188,9 +188,6 @@ importers:
       '@ark-ui/svelte':
         specifier: ^5.25.4
         version: 5.25.4(svelte@5.63.0)
-      '@formisch/svelte':
-        specifier: ^1.2.0
-        version: 1.2.0(svelte@5.63.0)(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))
       '@ianvs/prettier-plugin-sort-imports':
         specifier: ^4.7.1
         version: 4.7.1(prettier@3.10.3)
@@ -313,16 +310,6 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
-
-  '@formisch/svelte@1.2.0':
-    resolution: {integrity: sha512-qLBQjTc8FdLE8i7V9rQ+cLGfPGpl3jRJ1JhfWyKoNi0tSrI+6jmAVH1RoN1BB2mCEghM0ROcIMAD4Bpd8OhcvA==}
-    peerDependencies:
-      svelte: '>=5.29 <6'
-      typescript: '>=5 <8'
-      valibot: '>=1.4.1 <2'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
 
   '@ianvs/prettier-plugin-sort-imports@4.7.1':
     resolution: {integrity: sha512-jmTNYGlg95tlsoG3JLCcuC4BrFELJtLirLAkQW/71lXSyOhVt/Xj7xWbbGcuVbNq1gwWgSyMrPjJc9Z30hynVw==}
@@ -1681,13 +1668,6 @@ snapshots:
       '@floating-ui/utils': 0.2.13
 
   '@floating-ui/utils@0.2.13': {}
-
-  '@formisch/svelte@1.2.0(svelte@5.63.0)(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))':
-    dependencies:
-      svelte: 5.63.0
-      valibot: 1.6.0(typescript@6.0.3)
-    optionalDependencies:
-      typescript: 6.0.3
 
   '@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.10.3)':
     dependencies:

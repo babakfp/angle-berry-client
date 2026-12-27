@@ -1,7 +1,7 @@
 import * as v from "valibot"
 
 export const RegisterSchema = v.object({
-    inviterId: v.optional(v.string()),
+    inviterId: v.union([v.literal(""), v.pipe(v.string(), v.nonEmpty())]),
     username: v.optional(
         v.pipe(
             v.string(),

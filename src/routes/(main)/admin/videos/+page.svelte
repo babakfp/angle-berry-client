@@ -4,7 +4,7 @@
     import DropZone from "#/components/form/DropZone.svelte"
     import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import IssuesList from "#/components/form/IssuesList.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import FloatingActions from "#/components/table/FloatingActions.svelte"
     import {
         ALLOWED_VIDEO_FORMATS,
@@ -27,7 +27,7 @@
     <title>Videos</title>
 </svelte:head>
 
-<SimpleForm
+<Form
     class={[
         "mb-8 grid gap-4",
         { "pointer-events-none cursor-not-allowed": isUploading },
@@ -56,7 +56,7 @@
         {isUploading ? "Uploading" : "Upload"}
     </FormSubmitButton>
     <IssuesList issues={uploadMessages} />
-</SimpleForm>
+</Form>
 
 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {#each data.videos as video}
@@ -73,7 +73,7 @@
 
 <IssuesList class="mt-4" issues={deleteVideos.fields.allIssues()} />
 
-<SimpleForm
+<Form
     {...deleteVideos.preflight(DeleteVideosSchema).enhance(async (form) => {
         try {
             if (await form.submit()) {
@@ -99,4 +99,4 @@
             class="hidden"
         />
     {/each}
-</SimpleForm>
+</Form>

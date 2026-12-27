@@ -6,7 +6,7 @@
     import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import Input from "#/components/form/Input.svelte"
     import IssuesList from "#/components/form/IssuesList.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import Select from "#/components/Select.svelte"
     import {
         DeleteSingleTierSchema,
@@ -45,7 +45,7 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-sm">
-    <SimpleForm
+    <Form
         class={[
             "grid gap-4",
             { "pointer-events-none cursor-not-allowed": isUpdating },
@@ -121,11 +121,11 @@
             {isUpdating ? "Updating" : "Update"}
         </FormSubmitButton>
         <IssuesList issues={updateMessages} />
-    </SimpleForm>
+    </Form>
 
     <hr class="my-4 border-gray-700" />
 
-    <SimpleForm
+    <Form
         class={[
             "grid gap-4",
             { "pointer-events-none cursor-not-allowed": isDeleting },
@@ -151,7 +151,7 @@
             {isDeleting ? "Deleting" : "Delete"}
         </FormSubmitButton>
         <IssuesList issues={deleteMessages} />
-    </SimpleForm>
+    </Form>
 </div>
 
 <Dialog

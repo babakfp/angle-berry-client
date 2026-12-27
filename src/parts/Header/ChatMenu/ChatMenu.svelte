@@ -5,7 +5,7 @@
     import IconPaperPlaneRightRegular from "phosphor-icons-svelte/IconPaperPlaneRightRegular.svelte"
     import IconSpinnerRegular from "phosphor-icons-svelte/IconSpinnerRegular.svelte"
     import toast from "svelte-hot-french-toast"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import NotificationBlob from "#/components/NotificationBlob.svelte"
     import SideDrawer from "#/components/SideDrawer.svelte"
     import { pb } from "#/states/pb.svelte.ts"
@@ -249,7 +249,7 @@
         <p class="px-4 py-6 text-center">No messages found!</p>
     {/if}
 
-    <SimpleForm
+    <Form
         class={[
             "bg-background sticky bottom-0 z-1 self-end",
             { "pointer-events-none": isSendingMessage },
@@ -337,7 +337,7 @@
                 messageIdToEdit ?? "",
             )}
         />
-    </SimpleForm>
+    </Form>
 
     <MessageDeleteModal
         bind:messages

@@ -2,7 +2,7 @@
     import toast from "svelte-hot-french-toast"
     import type { ChangeEventHandler } from "svelte/elements"
     import IssuesList from "#/components/form/IssuesList.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import {
         FloatingActions,
         Table,
@@ -99,7 +99,7 @@
 
 <IssuesList class="mt-4" issues={deleteTiers.fields.allIssues()} />
 
-<SimpleForm
+<Form
     {...deleteTiers
         .preflight(DeleteMultipleTiersSchema)
         .enhance(async (form) => {
@@ -127,4 +127,4 @@
             class="hidden"
         />
     {/each}
-</SimpleForm>
+</Form>

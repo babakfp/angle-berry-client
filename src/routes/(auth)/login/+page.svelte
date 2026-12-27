@@ -6,7 +6,7 @@
     import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import IssuesList from "#/components/form/IssuesList.svelte"
     import PasswordField from "#/components/form/PasswordField.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import UsernameField from "#/components/form/UsernameField.svelte"
     import { LoginSchema } from "#/schemas/auth.ts"
     import AuthContentWrapper from "../(lib)/AuthContentWrapper.svelte"
@@ -38,7 +38,7 @@
     footerLinkText="Register here"
     footerLinkHref="/register"
 >
-    <SimpleForm
+    <Form
         class={[
             "grid gap-4",
             { "pointer-events-none cursor-not-allowed": isLoggingIn },
@@ -72,7 +72,7 @@
             {isLoggingIn ? "Logging in" : "Login"}
         </FormSubmitButton>
         <IssuesList issues={messages} />
-    </SimpleForm>
+    </Form>
 </AuthContentWrapper>
 
 {#snippet LoginWithoutRegistering()}

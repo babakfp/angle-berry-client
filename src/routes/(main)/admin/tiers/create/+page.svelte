@@ -6,7 +6,7 @@
     import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import Input from "#/components/form/Input.svelte"
     import IssuesList from "#/components/form/IssuesList.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import Select from "#/components/Select.svelte"
     import { TierSchema } from "#/schemas/tiers.ts"
     import { capitalizeFirstLetter } from "#/utilities/capitalizeFirstLetter.ts"
@@ -36,7 +36,7 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-sm">
-    <SimpleForm
+    <Form
         class={[
             "grid gap-4",
             { "pointer-events-none cursor-not-allowed": isCreating },
@@ -109,7 +109,7 @@
             {isCreating ? "Creating" : "Create"}
         </FormSubmitButton>
         <IssuesList issues={messages} />
-    </SimpleForm>
+    </Form>
 </div>
 
 <Dialog

@@ -4,7 +4,7 @@
     import FormSubmitButton from "#/components/form/FormSubmitButton.svelte"
     import Input from "#/components/form/Input.svelte"
     import IssuesList from "#/components/form/IssuesList.svelte"
-    import SimpleForm from "#/components/form/SimpleForm.svelte"
+    import Form from "#/components/form/Form.svelte"
     import Select from "#/components/Select.svelte"
     import { UpdateUserSchema } from "#/schemas/users.ts"
     import { isUserACreatedBeforeUserB } from "#/utilities/isUserACreatedBeforeUserB.ts"
@@ -31,7 +31,7 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-sm">
-    <SimpleForm
+    <Form
         class={[
             "mt-4 grid gap-4",
             { "pointer-events-none cursor-not-allowed": isUpdating },
@@ -85,5 +85,5 @@
             {isUpdating ? "Updating" : "Update"}
         </FormSubmitButton>
         <IssuesList issues={messages} />
-    </SimpleForm>
+    </Form>
 </div>

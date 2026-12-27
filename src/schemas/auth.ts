@@ -19,7 +19,7 @@ export const RegisterSchema = v.object({
 })
 
 export const LoginSchema = v.object({
-    ...RegisterSchema.entries,
+    username: RegisterSchema.entries.username,
     _password: v.optional(
         v.pipe(v.string(), v.nonEmpty(), v.maxLength(256)),
         "",

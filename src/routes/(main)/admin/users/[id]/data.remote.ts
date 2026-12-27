@@ -10,21 +10,24 @@ import {
 import { isUserACreatedBeforeUserB } from "#/utilities/isUserACreatedBeforeUserB.ts"
 import { ClientResponseError } from "#/utilities/pb/index.ts"
 
-export const getAdminUser = query(v.string(), async (id) => {
-    const locals = requireAdmin()
-    try {
-        const [targetUser, tiers] = await Promise.all([
-            locals.pb.collection("users").getOne(id),
-            locals.pb.collection("tiers").getFullList(),
-        ])
-        return { loggedInUser: locals.loggedInUser, targetUser, tiers }
-    } catch (cause) {
-        if (cause instanceof ClientResponseError) {
-            handlePocketBaseQueryError(cause)
+export const getAdminUser = query(
+    v.pipe(v.string(), v.nonEmpty()),
+    async (id) => {
+        const locals = requireAdmin()
+        try {
+            const [targetUser, tiers] = await Promise.all([
+                locals.pb.collection("users").getOne(id),
+                locals.pb.collection("tiers").getFullList(),
+            ])
+            return { loggedInUser: locals.loggedInUser, targetUser, tiers }
+        } catch (cause) {
+            if (cause instanceof ClientResponseError) {
+                handlePocketBaseQueryError(cause)
+            }
+            throw cause
         }
-        throw cause
-    }
-})
+    },
+)
 
 export const updateUser = form(UpdateUserSchema, async (data, issue) => {
     const locals = requireAdmin()

@@ -9,21 +9,24 @@ import {
 } from "#/server/pb.ts"
 import { ClientResponseError } from "#/utilities/pb/index.ts"
 
-export const getTierEditData = query(v.string(), async (id) => {
-    const locals = requireAdmin()
-    try {
-        const [tier, videos] = await Promise.all([
-            locals.pb.collection("tiers").getOne(id),
-            locals.pb.collection("videos").getFullList(),
-        ])
-        return { tier, videos }
-    } catch (cause) {
-        if (cause instanceof ClientResponseError) {
-            handlePocketBaseQueryError(cause)
+export const getTierEditData = query(
+    v.pipe(v.string(), v.nonEmpty()),
+    async (id) => {
+        const locals = requireAdmin()
+        try {
+            const [tier, videos] = await Promise.all([
+                locals.pb.collection("tiers").getOne(id),
+                locals.pb.collection("videos").getFullList(),
+            ])
+            return { tier, videos }
+        } catch (cause) {
+            if (cause instanceof ClientResponseError) {
+                handlePocketBaseQueryError(cause)
+            }
+            throw cause
         }
-        throw cause
-    }
-})
+    },
+)
 
 export const updateTier = form(UpdateTierSchema, async (data) => {
     const locals = requireAdmin()

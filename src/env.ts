@@ -5,6 +5,6 @@ export const variables = defineEnvVars({
     PUBLIC_PB_URL: {
         public: true,
         static: true,
-        schema: v.pipe(v.string(), v.nonEmpty()),
+        schema: v.pipe(v.string(), v.url(), v.nonEmpty()),
     },
 })
